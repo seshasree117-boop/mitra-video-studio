@@ -12,8 +12,24 @@
  .cameraStage{aspect-ratio:9/16;max-width:min(480px,36.5625vh);max-height:none}.cameraStage[data-ratio="16:9"]{aspect-ratio:16/9;max-width:min(100%,640px,115vh);max-height:none}.cameraStage video{object-fit:cover}.cameraStage[data-ratio="16:9"] .prompterOverlay{height:62%}.cameraStage[data-ratio="16:9"] .prompterOverlay #promptWords{padding-bottom:20%}
  .editorSeg.voice{background:#b04a84}#creatorSection{scroll-margin-top:66px}#creatorOutput textarea{font-size:14px;resize:vertical}.creatorLinks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.creatorLinks a{display:block;background:#2c3e58;color:#eef6ff;text-decoration:none;border:1px solid #537097;padding:10px 13px;border-radius:8px;font-size:13px}
  .sticky{overflow-x:auto;scrollbar-width:thin}.sticky button{width:auto;flex:1 0 auto;white-space:nowrap;padding:9px 12px}.bgPalette{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bgPalette button{width:40px;min-height:36px;border:2px solid #a5b8d4;border-radius:8px}.bgCompareGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.bgCompareGrid canvas{max-height:360px}.bgCompareGrid p{text-align:center;margin:4px 0}.reviewRow{padding:10px 0;border-bottom:1px solid #334056;font-size:13px;color:#c2d1e8}.reviewRow strong{display:block;margin-bottom:4px}.review-ok{color:#84e4b4}.review-warn{color:#ffd18a}.review-review{color:#a9c5f5}.reviewTick{display:flex;align-items:center;gap:10px;padding:9px 0}.reviewTick input{width:20px;height:20px;flex:none;accent-color:#477ff2}#backgroundSection,#filterSection,#cardSection,#reviewSection{scroll-margin-top:66px}
-#brandingSection,#thumbnailSection{scroll-margin-top:66px}.thumbCanvas{width:100%;height:auto;max-height:540px;object-fit:contain}.brandCheck{display:flex;align-items:center;gap:9px;padding:8px 0}.brandCheck input{width:20px;height:20px;flex:none;accent-color:#477ff2}.v68Row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.v68Row input{flex:1 1 110px;min-width:0}.v68Row button{width:auto;flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:13px}.sticky button,.editorActions button,.cameraActions button{min-height:44px}.captionCard .bar button{min-height:40px;font-size:12px}</style></head><body><main>
-<header><div class="logo">▶</div><div><strong>MITRA VIDEO STUDIO</strong><br><small>6.8 · Android Stability + Export + Telugu CC</small></div></header>
+#brandingSection,#thumbnailSection{scroll-margin-top:66px}.thumbCanvas{width:100%;height:auto;max-height:540px;object-fit:contain}.brandCheck{display:flex;align-items:center;gap:9px;padding:8px 0}.brandCheck input{width:20px;height:20px;flex:none;accent-color:#477ff2}.v68Row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0}.v68Row input{flex:1 1 110px;min-width:0}.v68Row button{width:auto;flex:0 0 auto;min-height:44px;padding:8px 12px;font-size:13px}.sticky button,.editorActions button,.cameraActions button{min-height:44px}.captionCard .bar button{min-height:40px;font-size:12px}
+header{flex-wrap:wrap;margin-bottom:8px}
+header .logo{flex:none}
+header .studioName{flex:1 1 215px;min-width:0;overflow-wrap:anywhere}
+#openAntigravity{display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:10px 16px;border:1px solid #577fb6;border-radius:11px;background:#1d304c;color:#e8f2ff;font-size:.9375rem;font-weight:650;text-decoration:none}
+#openAntigravity svg{flex:none;color:#94c4ff}
+#openAntigravity:hover{background:#27426a}
+#openAntigravity:focus-visible{outline:3px solid #a5d2ff;outline-offset:3px}
+#openAntigravity[aria-disabled="true"]{opacity:.5;cursor:default}
+@media(max-width:580px){#openAntigravity{flex-basis:100%}}
+</style></head><body><main>
+<header><div class="logo">▶</div><div class="studioName"><strong>MITRA VIDEO STUDIO</strong><br><small>6.8 · Android Stability + Export + Telugu CC</small></div>
+<a id="openAntigravity" href="https://antigravity.google.com/" target="_blank" rel="noopener noreferrer" aria-label="Google Antigravity (opens in a new tab)" title="కొత్త ట్యాబ్‌లో తెరవండి">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19C8 19 8 5 12 5s4 14 9 14M9 18q3-3 6 0"/></svg>
+Google Antigravity
+<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4 10 14M10 5H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1v-5"/></svg>
+</a>
+</header>
 <div class="sticky"><button class="secondary" data-jump="timelineEditor">Timeline</button><button class="secondary" data-jump="clipsSection">Video</button><button class="secondary" data-jump="audioSection">Audio</button><button class="secondary" data-jump="titlesSection">Text</button><button class="secondary" data-jump="backgroundSection">Background</button><button class="secondary" data-jump="filterSection">Filters</button><button class="secondary" data-jump="reviewSection">Review</button><button data-jump="previewSection">Export</button></div>
 
 <section id="timelineEditor" class="timelineEditor">
@@ -257,7 +273,18 @@ function fontName(){return $('titleFont').value==='english'?'sans-serif':'"Mitra
 function titleStyle(){let start=number('titleStart'),end=number('titleEnd',Infinity);if($('titleText').value.trim()&&(start<0||end<=start))throw Error('Title End must be after Start.');return {text:$('titleText').value.trim(),font:fontName(),weight:$('titleFont').value==='bold'?'700':'400',color:$('titleColor').value,size:number('titleSize'),position:$('titlePosition').value,anim:$('titleAnim').value,start,end}}
 function sample(){let e=$('textSample');e.textContent=$('titleText').value||'తెలుగు టైటిల్';e.style.fontFamily=fontName();e.style.fontWeight=$('titleFont').value==='bold'?'700':'400';e.style.color=$('titleColor').value;e.style.fontSize=(14+number('titleSize')*2)+'px';$('sizeLabel').textContent=$('titleSize').value+'%';renderEditor()}
 for(let id of ['titleText','titleFont','titleColor','titleSize'])$(id).oninput=sample;$('clearText').onclick=()=>{$('titleText').value='';sample()};sample();for(let id of ['titleStart','titleEnd','titlePosition','titleAnim','ratio'])$(id).onchange=()=>{renderEditor();if(!busy)previewFrame()};
-function setBusy(flag){busy=flag;document.querySelectorAll('input,select,textarea,button:not(#stop):not([data-jump])').forEach(e=>e.disabled=flag);redraw();$('stop').hidden=!flag;renderCaptionList()}
+const antigravityLink=$('openAntigravity'),antigravityURL=antigravityLink.href;
+function setBusy(flag){
+ busy=flag;
+ // Keep focus in the studio during export, recording and other media jobs.
+ if(flag){
+  antigravityLink.removeAttribute('href');
+  antigravityLink.setAttribute('aria-disabled','true');
+ }else{
+  antigravityLink.href=antigravityURL;
+  antigravityLink.removeAttribute('aria-disabled');
+ }
+ document.querySelectorAll('input,select,textarea,button:not(#stop):not([data-jump])').forEach(e=>e.disabled=flag);redraw();$('stop').hidden=!flag;renderCaptionList()}
 document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>$(b.dataset.jump).scrollIntoView({behavior:'smooth',block:'start'}));
 function videoRect(el,canvas){let w=canvas.width,h=canvas.height;if(!el||!el.videoWidth||!el.videoHeight)return {x:0,y:0,w,h};let k=Math.min(w/el.videoWidth,h/el.videoHeight),dw=el.videoWidth*k,dh=el.videoHeight*k;return {x:(w-dw)/2,y:(h-dh)/2,w:dw,h:dh}}
 function drawVideo(el,canvas=$("canvas"),g=canvas.getContext("2d")){let card=isTitleCardVideo(el),bg=bgSettings();if(!card&&bg.mode!=='off')return drawBackgroundVideo(el,canvas,g,bg);g.fillStyle='#000';g.fillRect(0,0,canvas.width,canvas.height);let r=videoRect(el,canvas);drawFilteredImage(g,el,r.x,r.y,r.w,r.h,card?'none':videoFilterValue());return r}
