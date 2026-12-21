@@ -84,7 +84,7 @@
 <section id="brandingSection"><h2>Logo & Watermark · బ్రాండింగ్</h2><label for="logoFile">Upload logo (PNG with transparency recommended)</label><input type="file" id="logoFile" accept="image/*"><p id="logoName" class="small">No logo selected</p><button id="removeLogo" class="secondary">Remove logo</button><label class="brandCheck"><input type="checkbox" id="watermarkOn"> Include logo / watermark in video</label><label for="watermarkText">Watermark text (optional)</label><input type="text" id="watermarkText" maxlength="55" placeholder="AI తో ముందడుగు"><label for="watermarkPosition">Position</label><select id="watermarkPosition"><option value="top-right">Top right</option><option value="top-left">Top left</option><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option></select><label for="watermarkSize">Logo width (%)</label><input type="range" id="watermarkSize" min="5" max="30" value="14"><label for="watermarkOpacity">Opacity (%)</label><input type="range" id="watermarkOpacity" min="15" max="100" value="85"><p class="small">Appears in video preview and export. Choose a corner away from subtitles.</p><button data-jump="previewSection">Preview video</button></section>
 <section id="thumbnailSection"><h2>Thumbnail Maker · థంబ్‌నెయిల్</h2><label for="thumbPhoto">Upload photo</label><input id="thumbPhoto" type="file" accept="image/*"><div class="grid"><button id="thumbFrame" class="secondary" disabled>Use current video frame</button><button id="thumbClear" class="secondary">Remove photo</button></div><label class="brandCheck"><input type="checkbox" id="thumbApplyEdits"> Apply video filter &amp; background to captured frame</label><p id="thumbSource" class="small">Solid background</p><div class="grid"><div><label for="thumbRatio">Format</label><select id="thumbRatio"><option value="16:9">16:9 · 1280×720</option><option value="9:16">9:16 · 720×1280</option></select></div><div><label for="thumbFormat">File format</label><select id="thumbFormat"><option value="jpg">JPG</option><option value="png">PNG</option></select></div></div><label for="thumbText">Telugu / English thumbnail headline</label><textarea id="thumbText" rows="3" maxlength="180" placeholder="AI తో ముందడుగు"></textarea><div class="grid"><div><label for="thumbColor">Text colour</label><input id="thumbColor" type="color" value="#ffffff"></div><div><label for="thumbBackground">Background colour</label><input id="thumbBackground" type="color" value="#182842"></div></div><label for="thumbSize">Text size</label><input type="range" id="thumbSize" min="6" max="20" value="13"><label for="thumbShade">Text background darkness</label><input type="range" id="thumbShade" min="0" max="85" value="45"><label for="thumbPosition">Text position</label><select id="thumbPosition"><option value="bottom">Bottom</option><option value="center">Centre</option><option value="top">Top</option></select><label class="brandCheck"><input type="checkbox" id="thumbLogo"> Include logo / watermark from Branding</label><canvas id="thumbCanvas" class="thumbCanvas" width="640" height="360"></canvas><p id="thumbStatus" class="status">Add a photo or frame and headline.</p><button id="thumbGenerate">Create download</button><a id="thumbDownload" download hidden>↓ Save thumbnail</a></section>
 <section id="reviewSection"><h2>Final Video Review · వీడియో పరిశీలన</h2><div class="grid"><button id="reviewCheck" disabled>Check project</button><button id="reviewPlay" class="secondary" disabled>▶ Full edited preview</button></div><p id="reviewStatus" class="status" aria-live="polite">Add video clips to review.</p><div id="reviewList"></div><h3>Watch and check</h3><label class="reviewTick"><input type="checkbox" id="reviewPicture"> Picture, background, intro & outro look correct.</label><label class="reviewTick"><input type="checkbox" id="reviewSound"> Voice and music are clear and synchronized.</label><label class="reviewTick"><input type="checkbox" id="reviewCaptions"> Telugu subtitles and titles are correct (or not needed).</label><label class="reviewTick"><input type="checkbox" id="reviewRights"> I can use the video, images and music.</label><p id="reviewChecklistStatus" class="small">0/4 manual checks selected.</p><div class="grid"><button id="reviewSaved" class="secondary" disabled>▶ Review exported file</button><button data-jump="previewSection">Go to export</button></div><p class="small">Technical checks inspect settings and timing, not the meaning or visual quality of the actual video. Watch the edited preview for final approval.</p></section>
-<section id="previewSection"><h2>Preview & export</h2><div id="timeline" class="timeline"></div><div class="audioTrack"><span id="audioBar" hidden>Music</span></div><p id="duration" class="small">0.00 sec</p><canvas id="canvas" width="480" height="270"></canvas><p id="exportCaptionInfo" class="captionMeta" aria-live="polite"></p><p id="status" class="status" aria-live="polite">Add clips, edit them, then preview.</p><progress id="progress" max="1" value="0"></progress><label for="exportFormat">Export format</label><select id="exportFormat"><option value="auto">Auto (MP4 if supported, otherwise WebM)</option><option value="webm">WebM (mobile compatibility)</option><option value="mp4">MP4 (if supported)</option></select><div class="grid"><div><label for="exportBitrate">Video bitrate</label><select id="exportBitrate"><option value="compact" selected>Compact (faster / smaller file)</option><option value="high">High (sharper Telugu text)</option></select></div><div><label for="exportMode">Multi-clip sync mode</label><select id="exportMode"><option value="continuous" selected>Safe continuous (Android)</option><option value="pause">Pause between clips (v6.7)</option></select></div></div><div class="grid"><button id="preview" disabled>▶ Play edited preview</button><button id="export" disabled>Export video</button></div><button id="stop" hidden class="danger" style="margin-top:8px">Stop</button><p class="small">Tap Export directly, even during preview. Keep Chrome open and the screen awake. Export takes approximately the length of the video. For older phones, choose 480p.</p><div id="result" hidden><h3>Final video — check picture and sound</h3><video id="resultPlayer" controls playsinline></video><a id="download" download>↓ Save video</a><button id="shareResult" hidden class="secondary" style="margin-top:8px">Share / Save to files</button><p id="saveStatus" class="small" aria-live="polite"></p></div></section>
+<section id="previewSection"><h2>Preview & export</h2><div id="timeline" class="timeline"></div><div class="audioTrack"><span id="audioBar" hidden>Music</span></div><p id="duration" class="small">0.00 sec</p><canvas id="canvas" width="480" height="270"></canvas><p id="exportCaptionInfo" class="captionMeta" aria-live="polite"></p><p id="status" class="status" aria-live="polite">Add clips, edit them, then preview.</p><progress id="progress" max="1" value="0"></progress><label for="exportFormat">Export format</label><select id="exportFormat"><option value="auto">Auto (MP4 if supported, otherwise WebM)</option><option value="webm">WebM (mobile compatibility)</option><option value="mp4">MP4 (if supported)</option></select><div class="grid"><div><label for="exportBitrate">Video bitrate</label><select id="exportBitrate"><option value="compact" selected>Compact (faster / smaller file)</option><option value="high">High (sharper Telugu text)</option></select></div><div><label for="exportMode">Multi-clip sync mode</label><select id="exportMode"><option value="pause" selected>Tight multi-clip sync (default)</option><option value="continuous">No-pause fallback (single/flaky WebM)</option></select></div></div><div class="grid"><button id="preview" disabled>▶ Play edited preview</button><button id="export" disabled>Export video</button></div><button id="stop" hidden class="danger" style="margin-top:8px">Stop</button><p class="small">Tap Export directly, even during preview. Keep Chrome open and the screen awake. Export takes approximately the length of the video. For older phones, choose 480p.</p><div id="result" hidden><h3>Final video — check picture and sound</h3><video id="resultPlayer" controls playsinline></video><a id="download" download>↓ Save video</a><button id="shareResult" hidden class="secondary" style="margin-top:8px">Share / Save to files</button><p id="saveStatus" class="small" aria-live="polite"></p></div></section>
 
 <section id="captionSection"><h2>AI Subtitles · తెలుగు / English</h2>
 <p class="small">Auto subtitles from the edited video dialogue. First use downloads the selected free speech model; processing stays in this browser. Try a 10–20 second video first. Maximum 60 seconds per AI run. Telugu mode converts Roman Telugu to Telugu script; manually review words.</p>
@@ -225,7 +225,7 @@ PREAMBLE
 </main><script>
 const $=id=>document.getElementById(id), canvas=$('canvas'),g=canvas.getContext('2d');
 let clips=[], musicFile=null,musicURL=null,musicDuration=0,resultURL=null,busy=false,stopped=false,previewTimer=null,currentMode=null,pendingExport=false,resultBlob=null;
-let head=0,selectedIndex=-1,editorScale=1,scrubSerial=0,scrubEl=null,activeWake=null;
+let head=0,selectedIndex=-1,editorScale=1,scrubSerial=0,scrubEl=null,activeWake=null,activeRunAbort=null;
 let captions=[],cueSequence=0,captionSignature=null,captionWorker=null,captionCancelRequested=false,captionReject=null,srtURL=null,lastBadModel=null,teluguDownloadOK=false;
 let logoImage=null,logoURL=null,logoToken=0,thumbImage=null,thumbPhotoURL=null,thumbURL=null,thumbImageToken=0;
 let reviewCurrentKey=null,reviewPreviewKey=null,reviewExportKey=null,bgCompareSerial=0,bgCompareLoading=false,bgCompareEl=null,bgCompareKey=null;
@@ -344,9 +344,10 @@ $('quickPreview').onclick=()=>{$('previewSection').scrollIntoView({block:'start'
 $('quickExport').onclick=()=>{$('previewSection').scrollIntoView({block:'start',behavior:'smooth'});$('export').click()};
 
 function deadline(p,ms,message){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})]).finally(()=>clearTimeout(timer))}
+function abortable(p,signal){if(!signal)return p;if(signal.aborted)return Promise.reject(Error('Stopped'));return new Promise((resolve,reject)=>{const onAbort=()=>{cleanup();reject(Error('Stopped'))};const cleanup=()=>signal.removeEventListener('abort',onAbort);signal.addEventListener('abort',onAbort,{once:true});Promise.resolve(p).then(v=>{cleanup();resolve(v)},e=>{cleanup();reject(e)})})}
 function recorderTypes(mode){
- let mp4=['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4'],webm=['video/webm;codecs=vp8,opus','video/webm'];
- return mode==='webm'?[...webm,'']:mode==='mp4'?mp4:[...mp4,...webm,''];
+ let mp4=['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4'],webm=['video/webm;codecs=vp8,opus','video/webm'];
+ return mode==='webm'?[...webm,'']:mode==='mp4'?mp4:['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2',...webm,'video/mp4',''];
 }
 function exportFilename(type){let d=new Date(),p=n=>String(n).padStart(2,'0');return 'mitra-edited-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+(type.includes('mp4')?'mp4':'webm')}
 async function startRecorder(stream,mode,q,paint){
@@ -372,92 +373,178 @@ async function run(preview,bypassStudio=false){
  try{list=plan();opt=titleStyle();subtitleSettings=readCaptionSettings()}catch(e){$('status').textContent=e.message;return}
  if(!preview&&(!window.MediaRecorder||!canvas.captureStream)){$('status').textContent='This browser cannot export. Open this page in full Chrome.';return}
  let reviewKeyAtRun=projectReviewKey();let studio=studioSettings(preview&&bypassStudio),studioResult=null,musicGain=null;
- let total=list.reduce((a,b)=>a+b.length,0),ac,recording,stream,frame,rvfcId=null,useRaf=false,el,musicSource,wake,stage='Preparing',musicOptions=null,voiceOptions=null,voiceSource=null,voiceGain=null,pauseClips=$('exportMode')?.value==='pause';
+ let total=list.reduce((a,b)=>a+b.length,0),ac,recording,stream,frame,rvfcId=null,watchdog=null,useRaf=false,el,musicSource,wake,stage='Preparing',musicOptions=null,voiceOptions=null,voiceSource=null,voiceGain=null,pauseClips=($('exportMode')?.value||'pause')==='pause',last=null,loadedUrl=null,abortCtrl=new AbortController(),sig=abortCtrl.signal;
+ const clearFrameTimers=()=>{if(watchdog!==null){clearInterval(watchdog);watchdog=null}if(rvfcId!==null&&el&&typeof el.cancelVideoFrameCallback==='function')try{el.cancelVideoFrameCallback(rvfcId)}catch{}rvfcId=null;if(useRaf)cancelAnimationFrame(frame);else clearTimeout(frame);frame=null;useRaf=false};
+ const stopAudioNode=(src,gainNode,immediate=false)=>{if(!src)return;try{if(!immediate&&gainNode&&ac&&ac.state==='running'){let t=ac.currentTime;gainNode.gain.cancelScheduledValues(t);gainNode.gain.setValueAtTime(gainNode.gain.value,t);gainNode.gain.linearRampToValueAtTime(0,t+.012);src.stop(t+.015)}else src.stop()}catch{}if(immediate){try{src.disconnect()}catch{}try{gainNode?.disconnect()}catch{}}else{let oldS=src,oldG=gainNode;setTimeout(()=>{try{oldS.disconnect()}catch{}try{oldG?.disconnect()}catch{}},40)}};
+ const stopMusic=(immediate=false)=>{stopAudioNode(musicSource,musicGain,immediate);musicSource=null;musicGain=null};
+ const stopVoice=(immediate=false)=>{stopAudioNode(voiceSource,voiceGain,immediate);voiceSource=null;voiceGain=null};
+ activeRunAbort=()=>{stopped=true;clearFrameTimers();if(el)try{el.pause()}catch{}stopMusic(true);stopVoice(true);if(recording&&recording.rec.state!=='inactive')try{recording.rec.stop()}catch{}if(!sig.aborted)abortCtrl.abort()};
  stopped=false;currentMode=preview?'preview':'export';stopAudioPreview();stopVoicePreview();$('resultPlayer').pause();
  if(!preview){$('result').hidden=true;$('resultPlayer').removeAttribute('src');$('resultPlayer').load();if(resultURL)URL.revokeObjectURL(resultURL);resultURL=null;resultBlob=null;$('saveStatus').textContent=''}
- setBusy(true);$('stop').textContent=preview?'Stop preview':'Cancel export';$('status').textContent='Preparing video and audio…';$('progress').value=0;
+ setBusy(true);$('stop').disabled=false;$('stop').textContent=preview?'Stop preview':'Cancel export';$('status').textContent='Preparing video and audio…';$('progress').value=0;
  try{
-   ac=new(window.AudioContext||window.webkitAudioContext)();
-   await deadline(ac.resume(),5000,'Audio could not start. Open in full Chrome and tap Export again.');
-   let dest=ac.createMediaStreamDestination(),sink=preview?ac.destination:dest;let mixSink=sink;
-   if(studio.voice||studio.auto||voiceFile){let limiter=audioCompressor(ac,-3,12,3,.003,.15);limiter.connect(sink);mixSink=limiter}
+  ac=new(window.AudioContext||window.webkitAudioContext)();
+  await abortable(deadline(ac.resume(),5000,'Audio could not start. Open in full Chrome and tap Export again.'),sig);
+  let dest=ac.createMediaStreamDestination(),sink=preview?ac.destination:dest;let mixSink=sink;
+  if(studio.voice||studio.auto||voiceFile){let limiter=audioCompressor(ac,-3,12,3,.003,.15);limiter.connect(sink);mixSink=limiter}
+  if(!preview&&navigator.wakeLock&&document.visibilityState==='visible'){try{wake=await navigator.wakeLock.request('screen');activeWake=wake}catch{}}
+  el=document.createElement('video');el.playsInline=true;el.setAttribute('playsinline','');el.preload='auto';el.style.cssText='position:fixed;left:-10px;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(el);
+  let gain=ac.createGain(),mediaSource=ac.createMediaElementSource(el);gain.connect(mixSink);
+  if(studio.noise!=='off'||studio.voice||studio.auto){
+   $('status').textContent='Preparing sound effects…';
+   studioResult=await abortable(attachVoiceStudio(ac,mediaSource,gain,studio),sig);
+   $('studioStatus').textContent=studioResult.limited?'Compatibility mode: filters / compression active; advanced gate and adaptive leveling unavailable.':'Audio effects active in preview and export.';
+  }else{mediaSource.connect(gain);$('studioStatus').textContent=preview&&bypassStudio?'Original comparison: new audio effects bypassed.':studio.fadeIn||studio.fadeOut?'Music fades active.':'Original sound · effects OFF.'}
 
-   if(!preview&&navigator.wakeLock&&document.visibilityState==='visible'){try{wake=await navigator.wakeLock.request('screen');activeWake=wake}catch{}}
-   el=document.createElement('video');el.playsInline=true;el.setAttribute('playsinline','');el.preload='auto';el.style.cssText='position:fixed;left:-10px;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';document.body.append(el);
-   let gain=ac.createGain(),mediaSource=ac.createMediaElementSource(el);gain.connect(mixSink);
-   if(studio.noise!=='off'||studio.voice||studio.auto){
-     $('status').textContent='Preparing sound effects…';
-     studioResult=await attachVoiceStudio(ac,mediaSource,gain,studio);
-     $('studioStatus').textContent=studioResult.limited?'Compatibility mode: filters / compression active; advanced gate and adaptive leveling unavailable.':'Audio effects active in preview and export.';
-   }else{mediaSource.connect(gain);$('studioStatus').textContent=preview&&bypassStudio?'Original comparison: new audio effects bypassed.':studio.fadeIn||studio.fadeOut?'Music fades active.':'Original sound · effects OFF.'}
-
-   if(musicFile){stage='Preparing music';let b=await deadline(ac.decodeAudioData(await musicFile.arrayBuffer()),30000,'Audio decoding timed out'),[a,z]=range(number('musicStart'),$('musicEnd').value,b.duration),offset=number('musicOffset');if(offset<0)throw Error('Music start cannot be negative.');musicOptions={b,a,z,offset,loop:$('musicLoop').checked};}
-   if(voiceFile){stage='Preparing voice-over';let b=await deadline(ac.decodeAudioData(await voiceFile.arrayBuffer()),30000,'Voice decoding timed out'),[a,z]=range(number('voiceStart'),$('voiceEnd').value,b.duration),offset=number('voiceOffset');if(offset<0)throw Error('Voice offset cannot be negative.');voiceOptions={b,a,z,offset}}
-   if(stopped)throw Error('Stopped');
-   if(bgSettings().mode!=='off'&&list.some(c=>!c.isTitleCard)){stage='Preparing background';$('status').textContent=stage+'…';await prepareBackground();bgFrames.delete(canvas);if(stopped)throw Error('Stopped')}
-   let q=number('quality',480),ratio=$('ratio').value,w=q,h=q;
-   if(ratio==='9:16')h=Math.round(q*16/9/2)*2;else if(ratio==='16:9')w=Math.round(q*16/9/2)*2;else if(ratio==='original'){let k=Math.min(1,q/Math.min(list[0].width,list[0].height),q*16/9/Math.max(list[0].width,list[0].height));w=Math.max(2,Math.round(list[0].width*k/2)*2);h=Math.max(2,Math.round(list[0].height*k/2)*2)}
-   canvas.width=w;canvas.height=h;let last=document.createElement('canvas');last.width=w;last.height=h;let lg=last.getContext('2d'),effect=$('transition').value,span=number('transitionTime',.5);
-   await deadline(Promise.all([document.fonts.load('700 24px "Mitra Telugu"','తెలుగు నమస్కారం'),document.fonts.ready]),5000,'Font loading timed out').catch(()=>{});
-   let lastEditorTick=0,captionFrames=0;function render(i){let item=list[i],t=clamp((el.currentTime-item.a)/item.rate,0,item.length);drawVideo(el);if(effect==='fade'){let d=Math.min(span/2,item.length/2);if(d>0){let a=Math.max(i?1-t/d:0,i<list.length-1?1-(item.length-t)/d:0);if(a>0){g.save();g.globalAlpha=clamp(a,0,1);g.fillStyle='#000';g.fillRect(0,0,w,h);g.restore()}}}else if(i&&effect!=='none'){let f=clamp(t/Math.max(.001,Math.min(span,item.length/2)),0,1);if(f<1){g.save();if(effect==='dissolve'){g.globalAlpha=1-f;g.drawImage(last,0,0)}else g.drawImage(last,-Math.round(w*f),0);g.restore()}}drawText(item.offset+t,total,opt);drawCaption(item.offset+t,canvas,g,videoRect(el,canvas),subtitleSettings);drawWatermark(canvas,g);if(subtitleSettings.enabled&&subtitleSettings.cues.some(c=>item.offset+t>=c.start&&item.offset+t<c.end))captionFrames++;$('progress').value=(item.offset+t)/total;if(performance.now()-lastEditorTick>150||t>=item.length-.05){setHead(item.offset+t,false);lastEditorTick=performance.now()}}
-   function stopAudioNode(src,gainNode){if(src){try{if(gainNode&&ac&&ac.state==='running'){let t=ac.currentTime;gainNode.gain.cancelScheduledValues(t);gainNode.gain.setValueAtTime(gainNode.gain.value,t);gainNode.gain.linearRampToValueAtTime(0,t+.012);src.stop(t+.015)}else src.stop()}catch{}let oldS=src,oldG=gainNode;setTimeout(()=>{try{oldS.disconnect()}catch{}try{oldG?.disconnect()}catch{}},40)}}
-   function stopMusic(){stopAudioNode(musicSource,musicGain);musicSource=null;musicGain=null}
-   function startMusic(item){
-    if(!musicOptions)return;
-    let {b,a,z,offset,loop}=musicOptions,len=z-a,local=item.offset-offset,delay=Math.max(0,-local),elapsed=Math.max(0,local);
-    if(delay>=item.length||(!loop&&elapsed>=len))return;
-    let duration=Math.min(item.length-delay,loop?Infinity:len-elapsed),when=ac.currentTime+delay,trackLength=Math.max(0,Math.min(total-offset,loop?Infinity:len)),base=number('musicVol')/100;
-    if(duration<=0||trackLength<=0)return;
-    musicSource=ac.createBufferSource();musicSource.buffer=b;musicSource.loop=loop;musicSource.loopStart=a;musicSource.loopEnd=z;
-    musicGain=ac.createGain();musicSource.connect(musicGain);musicGain.connect(mixSink);
-    if(studio.fadeIn||studio.fadeOut)scheduleMusicGain(musicGain.gain,when,elapsed,duration,trackLength,studio,base);else{let ramp=Math.min(.012,duration/2);musicGain.gain.setValueAtTime(0,when);musicGain.gain.linearRampToValueAtTime(base,when+ramp)}
-    let pos=a+(loop?elapsed%len:elapsed);musicSource.start(when,pos);musicSource.stop(when+duration)
+  if(musicFile&&number('musicVol')>0){
+   if(musicFile.size>100*1024*1024)throw Error('Music file exceeds 100 MB mobile limit. Use a compressed MP3/M4A.');
+   stage='Preparing music';$('status').textContent=stage+'…';
+   let rawBuf=await abortable(musicFile.arrayBuffer(),sig);
+   let b=await abortable(deadline(ac.decodeAudioData(rawBuf),30000,'Audio decoding timed out'),sig);rawBuf=null;
+   let [a,z]=range(number('musicStart'),$('musicEnd').value,b.duration),offset=number('musicOffset');
+   if(offset<0)throw Error('Music start cannot be negative.');
+   musicOptions={b,a,z,offset,loop:$('musicLoop').checked};
+  }
+  if(voiceFile&&number('voiceVol',100)>0){
+   if(voiceFile.size>100*1024*1024)throw Error('Voice file exceeds 100 MB mobile limit. Use a compressed MP3/M4A.');
+   stage='Preparing voice-over';$('status').textContent=stage+'…';
+   let rawBuf=await abortable(voiceFile.arrayBuffer(),sig);
+   let b=await abortable(deadline(ac.decodeAudioData(rawBuf),30000,'Voice decoding timed out'),sig);rawBuf=null;
+   let [a,z]=range(number('voiceStart'),$('voiceEnd').value,b.duration),offset=number('voiceOffset');
+   if(offset<0)throw Error('Voice offset cannot be negative.');
+   voiceOptions={b,a,z,offset};
+  }
+  if(stopped)throw Error('Stopped');
+  if(bgSettings().mode!=='off'&&list.some(c=>!c.isTitleCard)){stage='Preparing background';$('status').textContent=stage+'…';await abortable(prepareBackground(),sig);bgFrames.delete(canvas);if(stopped)throw Error('Stopped')}
+  let q=number('quality',480),ratio=$('ratio').value,w=q,h=q;
+  if(ratio==='9:16')h=Math.round(q*16/9/2)*2;else if(ratio==='16:9')w=Math.round(q*16/9/2)*2;else if(ratio==='original'){let k=Math.min(1,q/Math.min(list[0].width,list[0].height),q*16/9/Math.max(list[0].width,list[0].height));w=Math.max(2,Math.round(list[0].width*k/2)*2);h=Math.max(2,Math.round(list[0].height*k/2)*2)}
+  canvas.width=w;canvas.height=h;
+  let effect=$('transition').value,span=number('transitionTime',.5),lg=null;
+  // Allocate offscreen previous-frame canvas only when dissolve/slide transitions actually need it.
+  if(list.length>1&&(effect==='dissolve'||effect==='slide')){last=document.createElement('canvas');last.width=w;last.height=h;lg=last.getContext('2d')}
+  await abortable(deadline(Promise.all([document.fonts.load('700 24px "Mitra Telugu"','తెలుగు నమస్కారం'),document.fonts.ready]),5000,'Font loading timed out').catch(()=>{}),sig);
+  let lastEditorTick=0,captionFrames=0;
+  function render(i){let item=list[i],t=clamp((el.currentTime-item.a)/item.rate,0,item.length);drawVideo(el);if(effect==='fade'){let d=Math.min(span/2,item.length/2);if(d>0){let a=Math.max(i?1-t/d:0,i<list.length-1?1-(item.length-t)/d:0);if(a>0){g.save();g.globalAlpha=clamp(a,0,1);g.fillStyle='#000';g.fillRect(0,0,w,h);g.restore()}}}else if(i&&lg&&effect!=='none'){let f=clamp(t/Math.max(.001,Math.min(span,item.length/2)),0,1);if(f<1){g.save();if(effect==='dissolve'){g.globalAlpha=1-f;g.drawImage(last,0,0)}else g.drawImage(last,-Math.round(w*f),0);g.restore()}}drawText(item.offset+t,total,opt);drawCaption(item.offset+t,canvas,g,videoRect(el,canvas),subtitleSettings);drawWatermark(canvas,g);if(subtitleSettings.enabled&&subtitleSettings.cues.some(c=>item.offset+t>=c.start&&item.offset+t<c.end))captionFrames++;$('progress').value=(item.offset+t)/total;if(performance.now()-lastEditorTick>150||t>=item.length-.05){setHead(item.offset+t,false);lastEditorTick=performance.now()}}
+  function startMusic(item,clipElapsed=0){
+   if(!musicOptions)return;
+   let {b,a,z,offset,loop}=musicOptions,len=z-a,local=item.offset+clipElapsed-offset,delay=Math.max(0,-local),elapsed=Math.max(0,local),rem=Math.max(0,item.length-clipElapsed);
+   if(rem<=0||delay>=rem||(!loop&&elapsed>=len))return;
+   let duration=Math.min(rem-delay,loop?Infinity:len-elapsed),when=ac.currentTime+delay,trackLength=Math.max(0,Math.min(total-offset,loop?Infinity:len)),base=number('musicVol')/100;
+   if(duration<=0||trackLength<=0)return;
+   musicSource=ac.createBufferSource();musicSource.buffer=b;musicSource.loop=loop;musicSource.loopStart=a;musicSource.loopEnd=z;
+   musicGain=ac.createGain();musicSource.connect(musicGain);musicGain.connect(mixSink);
+   if(studio.fadeIn||studio.fadeOut)scheduleMusicGain(musicGain.gain,when,elapsed,duration,trackLength,studio,base);else{let ramp=Math.min(.012,duration/2);musicGain.gain.setValueAtTime(0,when);musicGain.gain.linearRampToValueAtTime(base,when+ramp)}
+   let pos=a+(loop?elapsed%len:elapsed);musicSource.start(when,pos);musicSource.stop(when+duration)
+  }
+  function startVoice(item,clipElapsed=0){
+   if(!voiceOptions)return;
+   let remItem={offset:item.offset+clipElapsed,length:Math.max(0,item.length-clipElapsed)},win=voiceWindow(remItem,voiceOptions);
+   if(!win)return;
+   let when=ac.currentTime+win.delay;voiceSource=ac.createBufferSource();voiceSource.buffer=voiceOptions.b;voiceGain=ac.createGain();
+   let vBase=number('voiceVol',100)/100,vRamp=Math.min(.012,win.duration/2);
+   voiceGain.gain.setValueAtTime(0,when);voiceGain.gain.linearRampToValueAtTime(vBase,when+vRamp);
+   voiceSource.connect(voiceGain);voiceGain.connect(mixSink);voiceSource.start(when,win.pos);voiceSource.stop(when+win.duration)
+  }
+  for(let i=0;i<list.length;i++){
+   if(stopped||recording?.error)throw recording?.error||Error('Stopped');
+   let item=list[i];stage='Loading clip '+(i+1)+'/'+list.length;$('status').textContent=stage+'…';
+   // Reuse already-loaded decoder for split/Auto Cut segments sharing the same source URL.
+   if(loadedUrl!==item.url){await abortable(loadMedia(el,item.url),sig);loadedUrl=item.url}
+   await abortable(seek(el,item.a),sig);if(stopped)throw Error('Stopped');
+   bgFrames.delete(canvas);el.playbackRate=item.rate;if('preservesPitch' in el)el.preservesPitch=true;
+   gain.gain.value=number('origVol')/100*item.volume/100;studioResult?.worklet?.port.postMessage('reset');render(i);
+   if(!preview&&!recording){
+    stage='Starting recorder';$('status').textContent=stage+'…';
+    let fps=q<=480?($('exportBitrate')?.value==='high'?24:20):25;
+    stream=canvas.captureStream(fps);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    recording=await abortable(startRecorder(stream,$('exportFormat').value,q,()=>{render(i);stream.getVideoTracks()[0]?.requestFrame?.()}),sig);
    }
-   function stopVoice(){stopAudioNode(voiceSource,voiceGain);voiceSource=null;voiceGain=null}
-   function startVoice(item){if(!voiceOptions)return;let window=voiceWindow(item,voiceOptions);if(!window)return;let when=ac.currentTime+window.delay;voiceSource=ac.createBufferSource();voiceSource.buffer=voiceOptions.b;voiceGain=ac.createGain();let vBase=number('voiceVol',100)/100,vRamp=Math.min(.012,window.duration/2);voiceGain.gain.setValueAtTime(0,when);voiceGain.gain.linearRampToValueAtTime(vBase,when+vRamp);voiceSource.connect(voiceGain);voiceGain.connect(mixSink);voiceSource.start(when,window.pos);voiceSource.stop(when+window.duration)}
-   for(let i=0;i<list.length;i++){
-     if(stopped||recording?.error)throw recording?.error||Error('Stopped');
-     let item=list[i];stage='Loading clip '+(i+1)+'/'+list.length;$('status').textContent=stage+'…';
-     await loadMedia(el,item.url);await seek(el,item.a);if(stopped)throw Error('Stopped');bgFrames.delete(canvas);el.playbackRate=item.rate;if('preservesPitch' in el)el.preservesPitch=true;gain.gain.value=number('origVol')/100*item.volume/100;studioResult?.worklet?.port.postMessage('reset');render(i);
-     if(!preview&&!recording){
-       stage='Starting recorder';$('status').textContent=stage+'…';stream=canvas.captureStream(q<=480?20:25);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));recording=await startRecorder(stream,$('exportFormat').value,q,()=>{render(i);stream.getVideoTracks()[0]?.requestFrame?.()});
-     }
-     if(stopped||recording?.error)throw recording?.error||Error('Stopped');
-     stage=(preview?(bypassStudio?'Original preview':'Edited preview'):'Export')+' clip '+(i+1)+'/'+list.length;
-     if(pauseClips&&recording?.rec.state==='paused')recording.rec.resume();
-     await deadline(el.play(),10000,'Video playback could not start');
-     startMusic(item);startVoice(item);
-     await new Promise((resolve,reject)=>{let previous=el.currentTime,advance=performance.now(),lastStatus=0,doneLoop=false;function scheduleNext(){if(doneLoop)return;if(typeof el.requestVideoFrameCallback==='function')rvfcId=el.requestVideoFrameCallback(()=>{rvfcId=null;tick()});else{useRaf=true;frame=requestAnimationFrame(tick)}}function tick(){if(doneLoop)return;try{if(stopped||recording?.error){doneLoop=true;reject(recording?.error||Error('Stopped'));return}if(!preview&&document.visibilityState==='hidden'){doneLoop=true;reject(Error('Keep Chrome open while exporting.'));return}render(i);let now=performance.now();if(now-lastStatus>120||el.ended||el.currentTime>=item.b){let percent=Math.round(100*Number($('progress').value));$('status').textContent=stage+' · '+percent+'%'+(preview?'':' — keep screen awake');lastStatus=now}if(el.ended||el.currentTime>=item.b){doneLoop=true;resolve();return}if(el.currentTime>previous+.005){previous=el.currentTime;advance=now}if(now-advance>12000){doneLoop=true;reject(Error('Video playback stalled. Try 480p.'));return}scheduleNext()}catch(e){doneLoop=true;reject(e)}}tick()});
-     el.pause();stopMusic();stopVoice();drawVideo(el);lg.drawImage(canvas,0,0);if(pauseClips&&recording&&i<list.length-1&&recording.rec.state==='recording')recording.rec.pause();
-   }
-   if(stopped)throw Error('Stopped');
-   setHead(total,false);if(preview){if(!bypassStudio)reviewPreviewKey=reviewKeyAtRun;$('status').textContent=(bypassStudio?'Original sound preview complete.':'Edited preview complete.')+(captionFrames?' CC rendered.':subtitleSettings.enabled&&subtitleSettings.cues.length?' No active subtitle frames; check timing.':'')+' Tap Export video.'}
-   else{
-     stage='Finalizing';$('status').textContent='Finalizing video…';
-     if(recording.rec.state!=='inactive')recording.rec.stop();
-     await deadline(recording.done,15000,'Finalizing timed out. Try 480p / WebM.');
-     if(recording.error)throw recording.error;if(!recording.chunks.length)throw Error('No recorded data. Try WebM.');
-     let type=recording.rec.mimeType||recording.chunks[0].type||'video/webm';resultBlob=new Blob(recording.chunks,{type});resultURL=URL.createObjectURL(resultBlob);reviewExportKey=reviewKeyAtRun;let filename=exportFilename(type),rp=$('resultPlayer'),metaOk=false,metaNote='';let metaReady=listen(rp,'loadedmetadata',4000).then(()=>{metaOk=true}).catch(()=>{});rp.src=resultURL;$('download').href=resultURL;$('download').download=filename;$('result').hidden=false;await metaReady;if(metaOk&&rp.videoWidth&&rp.videoHeight){metaNote=' · '+rp.videoWidth+'×'+rp.videoHeight;if(Number.isFinite(rp.duration)&&rp.duration>0){let diff=Math.abs(rp.duration-total);metaNote+=' · '+time(rp.duration)+'s';if(diff>Math.max(1.5,total*.15))metaNote+=' (duration differs from '+time(total)+'s — check playback)'}}else metaNote=' · check playback before sharing';
-     $('shareResult').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([resultBlob],filename,{type})]}));$('status').textContent='Export ready · '+(resultBlob.size/1048576).toFixed(1)+' MB'+metaNote+'.'+(captionFrames?' CC rendered on '+captionFrames+' frames.':subtitleSettings.enabled&&subtitleSettings.cues.length?' No active subtitle frames; check timing.':'')+' Tap Save video.';$('result').scrollIntoView({block:'nearest',behavior:'smooth'});
-   }
-   $('progress').value=1;
+   if(stopped||recording?.error)throw recording?.error||Error('Stopped');
+   stage=(preview?(bypassStudio?'Original preview':'Edited preview'):'Export')+' clip '+(i+1)+'/'+list.length;
+   if(pauseClips&&recording?.rec.state==='paused')recording.rec.resume();
+   await abortable(deadline(el.play(),10000,'Video playback could not start'),sig);
+   // Lock music and voice-over start to the actual decoded video time after play begins.
+   let actualElapsed=clamp((el.currentTime-item.a)/item.rate,0,item.length);
+   startMusic(item,actualElapsed);startVoice(item,actualElapsed);
+   await new Promise((resolve,reject)=>{
+    let previous=el.currentTime,advance=performance.now(),lastTick=0,lastStatus=0,doneLoop=false;
+    const finish=(err)=>{if(doneLoop)return;doneLoop=true;clearFrameTimers();el.removeEventListener('ended',onEnded);el.removeEventListener('error',onErr);sig.removeEventListener('abort',onAbort);if(err)reject(err);else resolve()};
+    const onEnded=()=>finish();
+    const onErr=()=>finish(Error('Video decoder error during playback. Try 480p.'));
+    const onAbort=()=>finish(Error('Stopped'));
+    el.addEventListener('ended',onEnded,{once:true});
+    el.addEventListener('error',onErr,{once:true});
+    sig.addEventListener('abort',onAbort,{once:true});
+    function scheduleNext(){
+     if(doneLoop)return;
+     if(typeof el.requestVideoFrameCallback==='function')rvfcId=el.requestVideoFrameCallback(()=>{rvfcId=null;tick()});
+     else{useRaf=true;frame=requestAnimationFrame(tick)}
+    }
+    function tick(){
+     if(doneLoop)return;
+     try{
+      if(stopped||sig.aborted||recording?.error){finish(recording?.error||Error('Stopped'));return}
+      if(!preview&&document.visibilityState==='hidden'){finish(Error('Keep Chrome open while exporting.'));return}
+      let now=performance.now();lastTick=now;
+      render(i);
+      if(now-lastStatus>120||el.ended||el.currentTime>=item.b){let percent=Math.round(100*Number($('progress').value));$('status').textContent=stage+' · '+percent+'%'+(preview?'':' — keep screen awake');lastStatus=now}
+      if(el.ended||el.currentTime>=item.b){finish();return}
+      if(el.currentTime>previous+.005){previous=el.currentTime;advance=now}
+      if(now-advance>12000){finish(Error('Video playback stalled. Try 480p.'));return}
+      scheduleNext();
+     }catch(e){finish(e)}
+    }
+    // Dual watchdog ensures Stop, stall detection, and clip-end ALWAYS run even if rVFC never fires.
+    watchdog=setInterval(()=>{
+     if(doneLoop)return;
+     if(stopped||sig.aborted||recording?.error){finish(recording?.error||Error('Stopped'));return}
+     if(!preview&&document.visibilityState==='hidden'){finish(Error('Keep Chrome open while exporting.'));return}
+     if(el.ended||el.currentTime>=item.b){finish();return}
+     let now=performance.now();
+     if(now-lastTick>120)tick();
+     else if(now-advance>12000)finish(Error('Video playback stalled. Try 480p.'));
+    },100);
+    tick();
+   });
+   el.pause();stopMusic();stopVoice();if(lg){drawVideo(el);lg.drawImage(canvas,0,0)}
+   if(pauseClips&&recording&&i<list.length-1&&recording.rec.state==='recording')recording.rec.pause();
+  }
+  if(stopped)throw Error('Stopped');
+  setHead(total,false);if(preview){if(!bypassStudio)reviewPreviewKey=reviewKeyAtRun;$('status').textContent=(bypassStudio?'Original sound preview complete.':'Edited preview complete.')+(captionFrames?' CC rendered.':subtitleSettings.enabled&&subtitleSettings.cues.length?' No active subtitle frames; check timing.':'')+' Tap Export video.'}
+  else{
+   stage='Finalizing';$('status').textContent='Finalizing video…';
+   if(recording.rec.state!=='inactive')recording.rec.stop();
+   await abortable(deadline(recording.done,15000,'Finalizing timed out. Try 480p / WebM.'),sig);
+   if(recording.error)throw recording.error;if(!recording.chunks.length)throw Error('No recorded data. Try WebM.');
+   let type=recording.rec.mimeType||recording.chunks[0].type||'video/webm';
+   resultBlob=new Blob(recording.chunks,{type});recording.chunks.length=0; // Free chunk references immediately to lower peak Android RAM.
+   resultURL=URL.createObjectURL(resultBlob);reviewExportKey=reviewKeyAtRun;
+   let filename=exportFilename(type),rp=$('resultPlayer'),metaOk=false,metaNote='';
+   let metaReady=listen(rp,'loadedmetadata',4000).then(()=>{metaOk=true}).catch(()=>{});
+   rp.src=resultURL;$('download').href=resultURL;$('download').download=filename;$('result').hidden=false;
+   await metaReady;
+   if(metaOk&&rp.videoWidth&&rp.videoHeight){metaNote=' · '+rp.videoWidth+'×'+rp.videoHeight;if(Number.isFinite(rp.duration)&&rp.duration>0){let diff=Math.abs(rp.duration-total);metaNote+=' · '+time(rp.duration)+'s';if(diff>Math.max(1.5,total*.15))metaNote+=' (duration differs from '+time(total)+'s — check playback)'}}else metaNote=' · check playback before sharing';
+   $('shareResult').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([resultBlob],filename,{type})]}));
+   $('status').textContent='Export ready · '+(resultBlob.size/1048576).toFixed(1)+' MB'+metaNote+'.'+(captionFrames?' CC rendered on '+captionFrames+' frames.':subtitleSettings.enabled&&subtitleSettings.cues.length?' No active subtitle frames; check timing.':'')+' Tap Save video.';
+   $('result').scrollIntoView({block:'nearest',behavior:'smooth'});
+  }
+  $('progress').value=1;
  }catch(e){$('status').textContent=stopped?(pendingExport?'Switching to export…':'Stopped. No new file saved.'):(stage+': '+(e.message||e.name||e)+'.')}
  finally{
-   if(rvfcId!==null&&el&&typeof el.cancelVideoFrameCallback==='function')try{el.cancelVideoFrameCallback(rvfcId)}catch{}rvfcId=null;if(useRaf)cancelAnimationFrame(frame);else clearTimeout(frame);
-   if(el){el.pause();el.removeAttribute('src');el.load();el.remove()}
-   if(musicSource)try{musicSource.stop()}catch{}
-   if(musicGain)try{musicGain.disconnect()}catch{}
-   if(voiceSource)try{voiceSource.stop()}catch{}
-   if(voiceGain)try{voiceGain.disconnect()}catch{}
-   if(recording&&recording.rec.state!=='inactive')try{recording.rec.stop();await deadline(recording.done,1500,'Stop timeout')}catch{}
-   if(stream)stream.getTracks().forEach(t=>t.stop());if(ac)await deadline(ac.close(),1500,'Close timeout').catch(()=>{});if(wake)try{await wake.release()}catch{}if(activeWake===wake)activeWake=null;
-   let next=pendingExport;pendingExport=false;currentMode=null;setBusy(false);
-   refreshReviewState();if(!next&&$('reviewList').children.length&&totalTime())runTechnicalReview();if(next)run(false);else if(preview)previewFrame();
+  activeRunAbort=null;clearFrameTimers();
+  if(el){try{el.pause();el.removeAttribute('src');el.load();el.remove()}catch{}}
+  stopMusic(true);stopVoice(true);musicOptions=null;voiceOptions=null;
+  if(last){last.width=0;last.height=0;last=null}
+  bgFrames.delete(canvas);
+  if(recording){if(recording.rec.state!=='inactive')try{recording.rec.stop();await deadline(recording.done,1500,'Stop timeout')}catch{}recording.chunks.length=0}
+  if(stream)stream.getTracks().forEach(t=>t.stop());if(ac)await deadline(ac.close(),1500,'Close timeout').catch(()=>{});if(wake)try{await wake.release()}catch{}if(activeWake===wake)activeWake=null;
+  let next=pendingExport;pendingExport=false;currentMode=null;setBusy(false);
+  refreshReviewState();if(!next&&$('reviewList').children.length&&totalTime())runTechnicalReview();if(next)run(false);else if(preview)previewFrame();
  }
 }
 $('preview').onclick=()=>run(true);
-$('export').onclick=()=>{if(currentMode==='preview'){pendingExport=true;stopped=true;$('status').textContent='Switching to export…';$('export').disabled=true}else if(!busy)run(false)};
-$('stop').onclick=()=>{pendingExport=false;stopped=true;$('status').textContent='Stopping…'};
+$('export').onclick=()=>{if(currentMode==='preview'){pendingExport=true;stopped=true;$('status').textContent='Switching to export…';$('export').disabled=true;activeRunAbort?.()}else if(!busy)run(false)};
+$('stop').onclick=()=>{pendingExport=false;stopped=true;$('stop').disabled=true;$('status').textContent='Stopping…';activeRunAbort?.()};
 $('download').onclick=()=>{$('saveStatus').textContent='Check your phone’s Downloads folder. If the save is blocked, open in full Chrome or use Share / Save to files.'};
 $('shareResult').onclick=async()=>{if(!resultBlob)return;try{let f=new File([resultBlob],$('download').download,{type:resultBlob.type});await navigator.share({files:[f],title:'MITRA edited video'});$('saveStatus').textContent='Video shared.'}catch(e){$('saveStatus').textContent=e.name==='AbortError'?'Share cancelled.':'Share unavailable. Use Save video.'}};
 
@@ -557,10 +644,12 @@ function runCaptionWorker(pcm,language,model='tiny'){
  return deadline(new Promise((resolve,reject)=>{captionReject=reject;captionWorker.onmessage=e=>{if(e.data.status)$('captionStatus').textContent=e.data.status;else if(e.data.error)reject(Error(e.data.error));else if(e.data.result)resolve(e.data.result)};captionWorker.onerror=e=>reject(Error(e.message||'AI model failed to load.'));captionWorker.postMessage({pcm,language,model},[pcm.buffer])}),model==='telugu-small'?900000:model==='tiny'?300000:420000,'AI generation timed out. Try a shorter clip.').finally(()=>{captionReject=null;if(captionWorker){captionWorker.terminate();captionWorker=null}URL.revokeObjectURL(url)})
 }
 async function timelinePcm(list,total,ac){
- let pcm=new Float32Array(Math.ceil(total*16000)),cache=new Map();for(let [i,item] of list.entries()){if(captionCancelRequested)throw Error('Cancelled');$('captionStatus').textContent='Preparing clip '+(i+1)+'/'+list.length+' audio…';if(item.file.size>120*1024*1024)throw Error('Clip '+(i+1)+' is over 120 MB. Choose a separate MP3/WAV audio file for AI subtitles.');let b=cache.get(item.file);
- if(!b){try{b=await deadline(ac.decodeAudioData(await item.file.arrayBuffer()),25000,'Audio decode timeout');cache.set(item.file,b)}catch(e){throw Error('Cannot read clip '+(i+1)+' audio. Choose a separate matching MP3/WAV.')}}
- if(captionCancelRequested)throw Error('Cancelled');let n=Math.max(1,Math.round(item.length*16000)),off=new OfflineAudioContext(1,n,16000),source=off.createBufferSource();source.buffer=b;source.playbackRate.value=item.rate;source.connect(off.destination);if(item.a<b.duration)source.start(0,item.a,Math.min(item.b-item.a,b.duration-item.a));let data=(await off.startRendering()).getChannelData(0),at=Math.round(item.offset*16000);if(at<pcm.length)pcm.set(data.subarray(0,pcm.length-at),at)
- }cache.clear();return pcm
+ let pcm=new Float32Array(Math.ceil(total*16000)),remaining=new Map(),cache=new Map();for(let item of list)remaining.set(item.file,(remaining.get(item.file)||0)+1);
+ for(let [i,item] of list.entries()){if(captionCancelRequested)throw Error('Cancelled');$('captionStatus').textContent='Preparing clip '+(i+1)+'/'+list.length+' audio…';if(item.file.size>120*1024*1024)throw Error('Clip '+(i+1)+' is over 120 MB. Choose a separate MP3/WAV audio file for AI subtitles.');let b=cache.get(item.file);
+  if(!b){try{let raw=await item.file.arrayBuffer();b=await deadline(ac.decodeAudioData(raw),25000,'Audio decode timeout');raw=null;if(cache.size>=2){let oldest=cache.keys().next().value;cache.delete(oldest)}cache.set(item.file,b)}catch(e){throw Error('Cannot read clip '+(i+1)+' audio. Choose a separate matching MP3/WAV.')}}
+  if(captionCancelRequested)throw Error('Cancelled');let n=Math.max(1,Math.round(item.length*16000)),off=new OfflineAudioContext(1,n,16000),source=off.createBufferSource();source.buffer=b;source.playbackRate.value=item.rate;source.connect(off.destination);if(item.a<b.duration)source.start(0,item.a,Math.min(item.b-item.a,b.duration-item.a));let data=(await off.startRendering()).getChannelData(0),at=Math.round(item.offset*16000);if(at<pcm.length)pcm.set(data.subarray(0,pcm.length-at),at);
+  let left=(remaining.get(item.file)||1)-1;remaining.set(item.file,left);if(left<=0)cache.delete(item.file);
+ }cache.clear();remaining.clear();return pcm
 }
 async function generateCaptions(){
  if(busy)return;let list=editorPlan(),total=totalTime(),file=$('captionFile').files[0],mode=$('captionSource').value,ac,generated=false;
@@ -652,22 +741,24 @@ async function scanAutoCuts(){
  cancelScrub();stopAudioPreview();stopVoicePreview();cutCancel=false;currentMode='autocut';setBusy(true);$('stop').hidden=true;syncCutControls();
  try{
   ac=new(window.AudioContext||window.webkitAudioContext)();
-  let decodedCache=new Map(),failedFiles=new Set(),db=number('cutThreshold',-42),min=number('cutMin',.8);
+  let remaining=new Map(),decodedCache=new Map(),failedFiles=new Set(),db=number('cutThreshold',-42),min=number('cutMin',.8);for(let item of list)remaining.set(item.file,(remaining.get(item.file)||0)+1);
   for(let [index,item] of list.entries()){
    if(cutCancel)throw Error('Cancelled');
    $('cutStatus').textContent='Scanning clip '+(index+1)+'/'+list.length+'…';
    await new Promise(resolve=>setTimeout(resolve,10));
    if(cutCancel)throw Error('Cancelled');
-   if(item.duration>300||item.file.size>120*1024*1024){skipped++;continue}
-   let decoded=decodedCache.get(item.file),prevFailed=failedFiles.has(item.file);if(!decoded&&!prevFailed){try{decoded=await deadline(ac.decodeAudioData(await item.file.arrayBuffer()),30000,'Audio decode timed out');decodedCache.set(item.file,decoded)}catch{failedFiles.add(item.file);prevFailed=true}}
+   let left=(remaining.get(item.file)||1)-1;remaining.set(item.file,left);
+   if(item.duration>300||item.file.size>120*1024*1024){skipped++;if(left<=0)decodedCache.delete(item.file);continue}
+   let decoded=decodedCache.get(item.file),prevFailed=failedFiles.has(item.file);if(!decoded&&!prevFailed){try{let raw=await item.file.arrayBuffer();decoded=await deadline(ac.decodeAudioData(raw),30000,'Audio decode timed out');raw=null;if(decodedCache.size>=2)decodedCache.delete(decodedCache.keys().next().value);decodedCache.set(item.file,decoded)}catch{failedFiles.add(item.file);prevFailed=true}}
    if(cutCancel)throw Error('Cancelled');
-   if(prevFailed||!decoded){skipped++;continue}
+   if(prevFailed||!decoded){skipped++;if(left<=0)decodedCache.delete(item.file);continue}
    for(let gap of quietRanges(decoded,item.a,item.b,db,min)){
     if(found.length>=80)break;
     found.push({...gap,index,t1:roundEdit(item.offset+(gap.a-item.a)/item.rate),t2:roundEdit(item.offset+(gap.b-item.a)/item.rate),checked:true})
    }
+   if(left<=0)decodedCache.delete(item.file);
    if(found.length>=80)break;
-  }
+  }decodedCache.clear();remaining.clear();
   cutScanKey=cutTimelineKey();cutScanOptions=cutOptionsKey();cutSuggestions=found;
   $('cutStatus').textContent=(found.length?'Found '+found.length+' possible silent sections. Review and uncheck anything to keep.':'No suitable silent sections found. Try a more sensitive setting.')+(skipped?' '+skipped+' clip(s) skipped: audio unavailable or source too large.':'')+(found.length>=80?' Showing first 80 suggestions.':'');
  }catch(e){cutSuggestions=[];cutScanKey=null;$('cutStatus').textContent=cutCancel?'Scan cancelled. No edits applied.':'Scan failed: '+(e.message||e)}
@@ -1093,7 +1184,7 @@ function paintBackground(g,cv,el,s){
  if(s.type==='image'){if(!s.image){g.restore();throw Error('Choose a background photo first.')}coverImage(g,s.image,cv.width,cv.height)}
  else if(s.type==='blur'){
   // Slightly oversize the blurred image to prevent transparent edges; fallback for WebViews without ctx.filter.
-  g.save();g.translate(cv.width/2,cv.height/2);g.scale(1.10,1.10);g.translate(-cv.width/2,-cv.height/2);if('filter' in g){g.filter='blur('+Math.max(8,Math.round(cv.width*.025))+'px)';coverImage(g,el,cv.width,cv.height)}else{let bcv=document.createElement('canvas');bcv.width=Math.max(16,Math.round(cv.width/16));bcv.height=Math.max(16,Math.round(cv.height/16));let bgx=bcv.getContext('2d');coverImage(bgx,el,bcv.width,bcv.height);g.imageSmoothingEnabled=true;g.drawImage(bcv,0,0,cv.width,cv.height)}g.restore()
+  g.save();g.translate(cv.width/2,cv.height/2);g.scale(1.10,1.10);g.translate(-cv.width/2,-cv.height/2);if('filter' in g){g.filter='blur('+Math.max(8,Math.round(cv.width*.025))+'px)';coverImage(g,el,cv.width,cv.height)}else{let bcv=document.createElement('canvas');bcv.width=Math.max(16,Math.round(cv.width/16));bcv.height=Math.max(16,Math.round(cv.height/16));let bgx=bcv.getContext('2d');coverImage(bgx,el,bcv.width,bcv.height);g.imageSmoothingEnabled=true;g.drawImage(bcv,0,0,cv.width,cv.height);bcv.width=0;bcv.height=0}g.restore()
  }
  g.restore()
 }
