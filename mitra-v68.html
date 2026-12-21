@@ -84,7 +84,7 @@
 <section id="brandingSection"><h2>Logo & Watermark · బ్రాండింగ్</h2><label for="logoFile">Upload logo (PNG with transparency recommended)</label><input type="file" id="logoFile" accept="image/*"><p id="logoName" class="small">No logo selected</p><button id="removeLogo" class="secondary">Remove logo</button><label class="brandCheck"><input type="checkbox" id="watermarkOn"> Include logo / watermark in video</label><label for="watermarkText">Watermark text (optional)</label><input type="text" id="watermarkText" maxlength="55" placeholder="AI తో ముందడుగు"><label for="watermarkPosition">Position</label><select id="watermarkPosition"><option value="top-right">Top right</option><option value="top-left">Top left</option><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option></select><label for="watermarkSize">Logo width (%)</label><input type="range" id="watermarkSize" min="5" max="30" value="14"><label for="watermarkOpacity">Opacity (%)</label><input type="range" id="watermarkOpacity" min="15" max="100" value="85"><p class="small">Appears in video preview and export. Choose a corner away from subtitles.</p><button data-jump="previewSection">Preview video</button></section>
 <section id="thumbnailSection"><h2>Thumbnail Maker · థంబ్‌నెయిల్</h2><label for="thumbPhoto">Upload photo</label><input id="thumbPhoto" type="file" accept="image/*"><div class="grid"><button id="thumbFrame" class="secondary" disabled>Use current video frame</button><button id="thumbClear" class="secondary">Remove photo</button></div><label class="brandCheck"><input type="checkbox" id="thumbApplyEdits"> Apply video filter &amp; background to captured frame</label><p id="thumbSource" class="small">Solid background</p><div class="grid"><div><label for="thumbRatio">Format</label><select id="thumbRatio"><option value="16:9">16:9 · 1280×720</option><option value="9:16">9:16 · 720×1280</option></select></div><div><label for="thumbFormat">File format</label><select id="thumbFormat"><option value="jpg">JPG</option><option value="png">PNG</option></select></div></div><label for="thumbText">Telugu / English thumbnail headline</label><textarea id="thumbText" rows="3" maxlength="180" placeholder="AI తో ముందడుగు"></textarea><div class="grid"><div><label for="thumbColor">Text colour</label><input id="thumbColor" type="color" value="#ffffff"></div><div><label for="thumbBackground">Background colour</label><input id="thumbBackground" type="color" value="#182842"></div></div><label for="thumbSize">Text size</label><input type="range" id="thumbSize" min="6" max="20" value="13"><label for="thumbShade">Text background darkness</label><input type="range" id="thumbShade" min="0" max="85" value="45"><label for="thumbPosition">Text position</label><select id="thumbPosition"><option value="bottom">Bottom</option><option value="center">Centre</option><option value="top">Top</option></select><label class="brandCheck"><input type="checkbox" id="thumbLogo"> Include logo / watermark from Branding</label><canvas id="thumbCanvas" class="thumbCanvas" width="640" height="360"></canvas><p id="thumbStatus" class="status">Add a photo or frame and headline.</p><button id="thumbGenerate">Create download</button><a id="thumbDownload" download hidden>↓ Save thumbnail</a></section>
 <section id="reviewSection"><h2>Final Video Review · వీడియో పరిశీలన</h2><div class="grid"><button id="reviewCheck" disabled>Check project</button><button id="reviewPlay" class="secondary" disabled>▶ Full edited preview</button></div><p id="reviewStatus" class="status" aria-live="polite">Add video clips to review.</p><div id="reviewList"></div><h3>Watch and check</h3><label class="reviewTick"><input type="checkbox" id="reviewPicture"> Picture, background, intro & outro look correct.</label><label class="reviewTick"><input type="checkbox" id="reviewSound"> Voice and music are clear and synchronized.</label><label class="reviewTick"><input type="checkbox" id="reviewCaptions"> Telugu subtitles and titles are correct (or not needed).</label><label class="reviewTick"><input type="checkbox" id="reviewRights"> I can use the video, images and music.</label><p id="reviewChecklistStatus" class="small">0/4 manual checks selected.</p><div class="grid"><button id="reviewSaved" class="secondary" disabled>▶ Review exported file</button><button data-jump="previewSection">Go to export</button></div><p class="small">Technical checks inspect settings and timing, not the meaning or visual quality of the actual video. Watch the edited preview for final approval.</p></section>
-<section id="previewSection"><h2>Preview & export</h2><div id="timeline" class="timeline"></div><div class="audioTrack"><span id="audioBar" hidden>Music</span></div><p id="duration" class="small">0.00 sec</p><canvas id="canvas" width="480" height="270"></canvas><p id="exportCaptionInfo" class="captionMeta" aria-live="polite"></p><p id="status" class="status" aria-live="polite">Add clips, edit them, then preview.</p><progress id="progress" max="1" value="0"></progress><label for="exportFormat">Export format</label><select id="exportFormat"><option value="auto">Auto (MP4 if supported, otherwise WebM)</option><option value="webm">WebM (mobile compatibility)</option><option value="mp4">MP4 (if supported)</option></select><div class="grid"><div><label for="exportBitrate">Video bitrate</label><select id="exportBitrate"><option value="compact" selected>Compact (faster / smaller file)</option><option value="high">High (sharper Telugu text)</option></select></div><div><label for="exportMode">Multi-clip sync mode</label><select id="exportMode"><option value="pause" selected>Tight multi-clip sync (default)</option><option value="continuous">No-pause fallback (single/flaky WebM)</option></select></div></div><div class="grid"><button id="preview" disabled>▶ Play edited preview</button><button id="export" disabled>Export video</button></div><button id="stop" hidden class="danger" style="margin-top:8px">Stop</button><p class="small">Tap Export directly, even during preview. Keep Chrome open and the screen awake. Export takes approximately the length of the video. For older phones, choose 480p.</p><div id="result" hidden><h3>Final video — check picture and sound</h3><video id="resultPlayer" controls playsinline></video><a id="download" download>↓ Save video</a><button id="shareResult" hidden class="secondary" style="margin-top:8px">Share / Save to files</button><p id="saveStatus" class="small" aria-live="polite"></p></div></section>
+<section id="previewSection"><h2>Preview & export</h2><div id="timeline" class="timeline"></div><div class="audioTrack"><span id="audioBar" hidden>Music</span></div><p id="duration" class="small">0.00 sec</p><canvas id="canvas" width="480" height="270"></canvas><p id="exportCaptionInfo" class="captionMeta" aria-live="polite"></p><p id="status" class="status" aria-live="polite">Add clips, edit them, then preview.</p><progress id="progress" max="1" value="0"></progress><label for="exportFormat">Export format</label><select id="exportFormat"><option value="auto">Auto (MP4 H.264+AAC if supported, else WebM)</option><option value="webm">WebM (VP8/VP9 + Opus fallback)</option><option value="mp4">MP4 (H.264 + AAC only)</option></select><p id="exportCodecNote" class="small"></p><div class="grid"><div><label for="exportBitrate">Video bitrate</label><select id="exportBitrate"><option value="compact" selected>Compact (faster / smaller file)</option><option value="high">High (sharper Telugu text)</option></select></div><div><label for="exportMode">Multi-clip sync mode</label><select id="exportMode"><option value="pause" selected>Tight multi-clip sync (default)</option><option value="continuous">No-pause fallback (single/flaky WebM)</option></select></div></div><div class="grid"><button id="preview" disabled>▶ Play edited preview</button><button id="export" disabled>Export video</button></div><button id="stop" hidden class="danger" style="margin-top:8px">Stop</button><p class="small">Tap Export directly, even during preview. Keep Chrome open and the screen awake. Export takes approximately the length of the video. For older phones, choose 480p.</p><div id="result" hidden><h3>Final video — check picture and sound</h3><video id="resultPlayer" controls playsinline></video><a id="download" download>↓ Save video</a><button id="shareResult" hidden class="secondary" style="margin-top:8px">Share / Save to files</button><p id="saveStatus" class="small" aria-live="polite"></p></div></section>
 
 <section id="captionSection"><h2>AI Subtitles · తెలుగు / English</h2>
 <p class="small">Auto subtitles from the edited video dialogue. First use downloads the selected free speech model; processing stays in this browser. Try a 10–20 second video first. Maximum 60 seconds per AI run. Telugu mode converts Roman Telugu to Telugu script; manually review words.</p>
@@ -345,11 +345,21 @@ $('quickExport').onclick=()=>{$('previewSection').scrollIntoView({block:'start',
 
 function deadline(p,ms,message){let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})]).finally(()=>clearTimeout(timer))}
 function abortable(p,signal){if(!signal)return p;if(signal.aborted)return Promise.reject(Error('Stopped'));return new Promise((resolve,reject)=>{const onAbort=()=>{cleanup();reject(Error('Stopped'))};const cleanup=()=>signal.removeEventListener('abort',onAbort);signal.addEventListener('abort',onAbort,{once:true});Promise.resolve(p).then(v=>{cleanup();resolve(v)},e=>{cleanup();reject(e)})})}
-function recorderTypes(mode){
- let mp4=['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4'],webm=['video/webm;codecs=vp8,opus','video/webm'];
- return mode==='webm'?[...webm,'']:mode==='mp4'?mp4:['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2',...webm,'video/mp4',''];
+const MP4_H264_AAC=['video/mp4;codecs=avc1.42001f,mp4a.40.2','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.4d001f,mp4a.40.2','video/mp4;codecs=avc1.64001f,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=h264,aac'];
+const WEBM_TYPES=['video/webm;codecs=vp8,opus','video/webm;codecs=vp9,opus','video/webm'];
+function isTrueMp4Type(mime){let m=String(mime||'').toLowerCase();return m.includes('mp4')&&/avc1|avc3|h264/.test(m)&&/mp4a|aac/.test(m)}
+function describeExportType(mime){
+ let m=String(mime||'').toLowerCase();
+ if(isTrueMp4Type(m))return {ext:'mp4',label:'MP4 (H.264 + AAC)',blobType:'video/mp4',isFallback:false};
+ if(m.includes('webm')){let vc=m.includes('vp9')?'VP9':m.includes('vp8')?'VP8':'WebM',ac=m.includes('opus')?' + Opus':'';return {ext:'webm',label:'WebM ('+vc+ac+')',blobType:'video/webm',isFallback:true}}
+ if(m.includes('mp4'))return {ext:'mp4',label:'MP4 ('+(m.split('codecs=')[1]||'browser codecs')+')',blobType:'video/mp4',isFallback:true};
+ return {ext:'webm',label:'WebM',blobType:'video/webm',isFallback:true};
 }
-function exportFilename(type){let d=new Date(),p=n=>String(n).padStart(2,'0');return 'mitra-edited-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+(type.includes('mp4')?'mp4':'webm')}
+function recorderTypes(mode){
+ // Never fall back to bare video/mp4 (Chrome can mux VP9+Opus into .mp4, breaking Android/WhatsApp players).
+ return mode==='webm'?[...WEBM_TYPES]:mode==='mp4'?[...MP4_H264_AAC]:[...MP4_H264_AAC,...WEBM_TYPES];
+}
+function exportFilename(type){let d=new Date(),p=n=>String(n).padStart(2,'0'),info=describeExportType(type);return 'mitra-edited-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.'+info.ext}
 async function startRecorder(stream,mode,q,paint){
  let failures=[];
  for(let type of recorderTypes(mode)){
@@ -361,11 +371,18 @@ async function startRecorder(stream,mode,q,paint){
      rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
      rec.onstop=()=>resolveDone();
      let started=new Promise((resolve,reject)=>{rec.onstart=resolve;rec.onerror=e=>{error=e.error||Error('Recorder failed');reject(error);resolveDone()}});
-     rec.start(500);paint();await deadline(started,5000,'Recorder start timed out');
-     return {rec,chunks,done,get error(){return error}};
+     rec.start(500);paint();
+     // Some Chrome builds defer WebM onstart until the first moving video frame arrives; accept active recording state.
+     await Promise.race([started,new Promise(r=>setTimeout(r,200))]);
+     if(error)throw error;
+     if(rec.state!=='recording')throw Error('Recorder did not enter recording state');
+     let chosen=rec.mimeType||type;
+     if(mode==='mp4'&&!isTrueMp4Type(chosen))throw Error('Browser returned non-H.264/AAC codec: '+chosen);
+     return {rec,chunks,done,mimeType:chosen,get error(){return error}};
    }catch(e){failures.push(e.message);if(rec&&rec.state!=='inactive')try{rec.stop();await deadline(done,1000,'Stop timed out')}catch{}}
  }
- throw Error('Cannot start '+(mode==='mp4'?'MP4':'video')+' recorder. Try 480p and WebM. '+failures.join(' / '));
+ if(mode==='mp4')throw Error('H.264 + AAC MP4 recording is not supported by this browser. Choose Auto or WebM (VP8/VP9 + Opus).');
+ throw Error('Cannot start video recorder. Try 480p and WebM. '+failures.join(' / '));
 }
 async function run(preview,bypassStudio=false){
  if(busy||!clips.length)return;
@@ -516,16 +533,17 @@ async function run(preview,bypassStudio=false){
    if(recording.rec.state!=='inactive')recording.rec.stop();
    await abortable(deadline(recording.done,15000,'Finalizing timed out. Try 480p / WebM.'),sig);
    if(recording.error)throw recording.error;if(!recording.chunks.length)throw Error('No recorded data. Try WebM.');
-   let type=recording.rec.mimeType||recording.chunks[0].type||'video/webm';
-   resultBlob=new Blob(recording.chunks,{type});recording.chunks.length=0; // Free chunk references immediately to lower peak Android RAM.
+   let type=recording.rec.mimeType||recording.mimeType||recording.chunks[0].type||'video/webm',info=describeExportType(type),requestedMode=$('exportFormat').value;
+   resultBlob=new Blob(recording.chunks,{type:info.blobType||type});recording.chunks.length=0; // Free chunk references immediately to lower peak Android RAM.
    resultURL=URL.createObjectURL(resultBlob);reviewExportKey=reviewKeyAtRun;
    let filename=exportFilename(type),rp=$('resultPlayer'),metaOk=false,metaNote='';
    let metaReady=listen(rp,'loadedmetadata',4000).then(()=>{metaOk=true}).catch(()=>{});
-   rp.src=resultURL;$('download').href=resultURL;$('download').download=filename;$('result').hidden=false;
+   rp.src=resultURL;$('download').href=resultURL;$('download').download=filename;$('download').textContent='↓ Save '+info.label+' (.'+info.ext+')';$('result').hidden=false;
    await metaReady;
    if(metaOk&&rp.videoWidth&&rp.videoHeight){metaNote=' · '+rp.videoWidth+'×'+rp.videoHeight;if(Number.isFinite(rp.duration)&&rp.duration>0){let diff=Math.abs(rp.duration-total);metaNote+=' · '+time(rp.duration)+'s';if(diff>Math.max(1.5,total*.15))metaNote+=' (duration differs from '+time(total)+'s — check playback)'}}else metaNote=' · check playback before sharing';
-   $('shareResult').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([resultBlob],filename,{type})]}));
-   $('status').textContent='Export ready · '+(resultBlob.size/1048576).toFixed(1)+' MB'+metaNote+'.'+(captionFrames?' CC rendered on '+captionFrames+' frames.':subtitleSettings.enabled&&subtitleSettings.cues.length?' No active subtitle frames; check timing.':'')+' Tap Save video.';
+   let formatNote=info.label+(requestedMode==='auto'&&info.isFallback?' — H.264/AAC MP4 unsupported here, saved as WebM fallback':'');
+   $('shareResult').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([resultBlob],filename,{type:info.blobType||type})]}));
+   $('status').textContent='Export ready · '+formatNote+' · '+(resultBlob.size/1048576).toFixed(1)+' MB'+metaNote+'.'+(captionFrames?' CC rendered on '+captionFrames+' frames.':subtitleSettings.enabled&&subtitleSettings.cues.length?' No active subtitle frames; check timing.':'')+' Tap Save video.';
    $('result').scrollIntoView({block:'nearest',behavior:'smooth'});
   }
   $('progress').value=1;
@@ -1043,7 +1061,7 @@ function startPromptRecording(){
   let duration=queuedDuration||Math.max(.1,(performance.now()-promptRecordStart)/1000);
   if($('keepCameraOpen')?.checked&&promptStream&&promptStream.active){cleanupPromptCapture();stopPromptScroll();promptRecorder=null;promptControls()}else releaseCamera();
   if(failed||!parts.length){$('cameraStatus').textContent='No usable camera video was recorded. Try again.';return}
-  let type=rec.mimeType||parts[0].type||'video/webm',name='mitra-camera-'+takeRatio.replace(':','x')+'-'+Date.now()+'.'+(type.includes('mp4')?'mp4':'webm');
+  let type=rec.mimeType||parts[0].type||'video/webm',camInfo=describeExportType(type),name='mitra-camera-'+takeRatio.replace(':','x')+'-'+Date.now()+'.'+camInfo.ext;
   clearCameraTake();promptFile=new File(parts,name,{type});promptDuration=duration;promptTakeRatio=takeRatio;promptFileURL=URL.createObjectURL(promptFile);
   $('cameraResult').src=promptFileURL;$('cameraSave').href=promptFileURL;$('cameraSave').download=name;$('cameraTake').hidden=false;
   $('cameraStatus').textContent='Recording ready · '+takeRatio+'. Play it, save it, or add it to the timeline.';$('cameraTake').scrollIntoView({block:'nearest',behavior:'smooth'});promptControls()
@@ -1345,7 +1363,7 @@ async function createTitleCard(kind){
    if(elapsed>=opt.duration){resolve();return}timer=setTimeout(frame,50)
   }frame()});
   recording.rec.stop();await deadline(recording.done,10000,'Title clip finalization timed out');if(recording.error||!recording.chunks.length)throw Error('Title clip did not record.');
-  let type=recording.rec.mimeType||recording.chunks[0].type||'video/webm',file=new File(recording.chunks,'mitra-'+kind+'-'+Date.now()+'.'+(type.includes('mp4')?'mp4':'webm'),{type}),url=URL.createObjectURL(file);
+  let type=recording.rec.mimeType||recording.mimeType||recording.chunks[0].type||'video/webm',cardInfo=describeExportType(type),file=new File(recording.chunks,'mitra-'+kind+'-'+Date.now()+'.'+cardInfo.ext,{type:cardInfo.blobType||type}),url=URL.createObjectURL(file);
   let el=document.createElement('video');el.preload='metadata';let duration=opt.duration;
   try{let pending=listen(el,'loadedmetadata');el.src=url;await pending;if(!el.videoWidth)throw Error('No playable title clip');if(Number.isFinite(el.duration)&&el.duration>0)duration=el.duration}
   catch(e){URL.revokeObjectURL(url);throw e}
@@ -1530,6 +1548,7 @@ let thumbInputTimer=null;for(let id of ['thumbRatio','thumbText','thumbSize','th
 $('thumbGenerate').onclick=async()=>{try{if(!await renderThumbnail())return;let serial=thumbRenderSerial,cv=$('thumbCanvas'),type=$('thumbFormat').value==='png'?'image/png':'image/jpeg',blob=await new Promise(resolve=>cv.toBlob(resolve,type,.91));if(serial!==thumbRenderSerial)return;if(!blob)throw Error('Thumbnail download unavailable');if(thumbURL)URL.revokeObjectURL(thumbURL);thumbURL=URL.createObjectURL(blob);$('thumbDownload').href=thumbURL;$('thumbDownload').download='mitra-thumbnail.'+(type==='image/png'?'png':'jpg');$('thumbDownload').hidden=false;$('thumbStatus').textContent='Thumbnail ready · '+Math.round(blob.size/1024)+' KB. Tap Save thumbnail.'}catch(e){$('thumbStatus').textContent=e.message}};
 function syncNewTools(){$('thumbFrame').disabled=busy||!totalTime()}
 syncNewTools();
+(function(){let el=$('exportCodecNote');if(!el||!window.MediaRecorder||typeof MediaRecorder.isTypeSupported!=='function')return;let mp4Ok=MP4_H264_AAC.some(t=>MediaRecorder.isTypeSupported(t)),webmOk=WEBM_TYPES.some(t=>MediaRecorder.isTypeSupported(t));el.textContent=mp4Ok?'Browser supports H.264 + AAC MP4 recording.':'This browser does not support H.264 + AAC MP4 recording — Auto will save as correctly labeled WebM ('+(webmOk?'VP8/VP9 + Opus supported':'compatibility mode')+').';})();
 
 document.addEventListener('input',()=>{syncCutControls();refreshReviewState()});document.addEventListener('change',()=>{syncCutControls();refreshReviewState()});
 renderCaptionList();
