@@ -384,6 +384,307 @@ async function startRecorder(stream,mode,q,paint){
  if(mode==='mp4')throw Error('H.264 + AAC MP4 recording is not supported by this browser. Choose Auto or WebM (VP8/VP9 + Opus).');
  throw Error('Cannot start video recorder. Try 480p and WebM. '+failures.join(' / '));
 }
+// Lossless local fMP4 -> standard non-fragmented faststart MP4 remuxer (no re-encoding, zero external deps).
+function mp4Ascii(s){let b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)&0xff;return b}
+function mp4Join(parts){let len=0;for(let p of parts)len+=p.byteLength;let out=new Uint8Array(len),o=0;for(let p of parts){out.set(p,o);o+=p.byteLength}return out}
+function mp4U32(x){let b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,x>>>0,false);return b}
+function mp4U64(x){let b=new Uint8Array(8),v=new DataView(b.buffer),hi=Math.floor(x/4294967296),lo=x-hi*4294967296;v.setUint32(0,hi>>>0,false);v.setUint32(4,lo>>>0,false);return b}
+function mp4Box(type,...parts){let body=0;for(let p of parts)body+=p.byteLength;let h=new Uint8Array(8);new DataView(h.buffer).setUint32(0,(8+body)>>>0,false);h.set(mp4Ascii(type),4);return mp4Join([h,...parts])}
+function mp4FullBox(type,ver,flags,...parts){let fh=new Uint8Array(4);fh[0]=ver&0xff;fh[1]=(flags>>>16)&0xff;fh[2]=(flags>>>8)&0xff;fh[3]=flags&0xff;return mp4Box(type,fh,...parts)}
+function mp4ReadType(bytes,o){return String.fromCharCode(bytes[o],bytes[o+1],bytes[o+2],bytes[o+3])}
+function mp4ReadU64(view,o){let hi=view.getUint32(o,false),lo=view.getUint32(o+4,false),n=hi*4294967296+lo;if(!Number.isSafeInteger(n))throw Error('MP4 integer overflow');return n}
+function mp4IterBoxes(bytes,view,start,end){
+ let out=[],o=start;
+ while(o+8<=end){
+  let size=view.getUint32(o,false),type=mp4ReadType(bytes,o+4),hdr=8;
+  if(size===1){if(o+16>end)throw Error('Truncated MP4 box header');size=mp4ReadU64(view,o+8);hdr=16}
+  else if(size===0)size=end-o;
+  if(size<hdr||o+size>end)throw Error('Invalid MP4 box size for '+type);
+  out.push({type,start:o,bodyStart:o+hdr,end:o+size});o+=size;
+ }
+ return out;
+}
+function mp4AvccNalLen(stsdBytes){
+ if(!stsdBytes||stsdBytes.byteLength<24)return 0;
+ let v=new DataView(stsdBytes.buffer,stsdBytes.byteOffset,stsdBytes.byteLength);
+ try{
+  for(let entry of mp4IterBoxes(stsdBytes,v,16,stsdBytes.byteLength)){
+   if(entry.type!=='avc1'&&entry.type!=='avc3')continue;
+   if(entry.bodyStart+78>entry.end)continue;
+   for(let sub of mp4IterBoxes(stsdBytes,v,entry.bodyStart+78,entry.end)){
+    if(sub.type==='avcC'&&sub.bodyStart+5<=sub.end)return (stsdBytes[sub.bodyStart+4]&3)+1;
+   }
+  }
+ }catch{}
+ return 0;
+}
+function mp4SampleHasIdr(bytes,offset,size,nalLenSize){
+ if(!nalLenSize||nalLenSize<1||nalLenSize>4)return false;
+ let p=offset,end=offset+size;
+ while(p+nalLenSize<end){
+  let len=0;for(let k=0;k<nalLenSize;k++)len=len*256+bytes[p+k];
+  p+=nalLenSize;if(len<=0||p+len>end)break;
+  if((bytes[p]&0x1f)===5)return true;
+  p+=len;
+ }
+ return false;
+}
+function mp4PatchHeaderDur(raw,ver,durOffset,newDur){
+ let copy=raw.slice(),v=new DataView(copy.buffer,copy.byteOffset,copy.byteLength);
+ if(ver===1){let hi=Math.floor(newDur/4294967296),lo=newDur-hi*4294967296;v.setUint32(durOffset,hi>>>0,false);v.setUint32(durOffset+4,lo>>>0,false)}
+ else v.setUint32(durOffset,Math.min(0xffffffff,Math.max(0,Math.round(newDur)))>>>0,false);
+ return copy;
+}
+function remuxFragmentedMp4(inputBuffer){
+ let bytes=inputBuffer instanceof Uint8Array?inputBuffer:new Uint8Array(inputBuffer);
+ let view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ let top=mp4IterBoxes(bytes,view,0,bytes.byteLength);
+ let moov=top.find(b=>b.type==='moov'),moofs=top.filter(b=>b.type==='moof');
+ if(!moov)return {remuxed:false,reason:'no-moov'};
+ let moovKids=mp4IterBoxes(bytes,view,moov.bodyStart,moov.end);
+ let mvex=moovKids.find(b=>b.type==='mvex');
+ if(!moofs.length&&!mvex)return {remuxed:false,reason:'already-standard'};
+ if(!moofs.length)return {remuxed:false,reason:'no-fragments'};
+ let mvhdBox=moovKids.find(b=>b.type==='mvhd');
+ if(!mvhdBox)return {remuxed:false,reason:'no-mvhd'};
+ let mvhdVer=bytes[mvhdBox.bodyStart],mvhdTsOff=mvhdBox.bodyStart+(mvhdVer===1?20:12),mvhdDurOff=mvhdBox.bodyStart+(mvhdVer===1?24:16);
+ let movieTs=view.getUint32(mvhdTsOff,false)||1000;
+ let mvhdRaw=bytes.slice(mvhdBox.start,mvhdBox.end);
+ let mvhdLocalDurOff=mvhdDurOff-mvhdBox.start;
+ let udtaBox=moovKids.find(b=>b.type==='udta');
+ let trexMap=new Map();
+ if(mvex){
+  for(let t of mp4IterBoxes(bytes,view,mvex.bodyStart,mvex.end)){
+   if(t.type!=='trex'||t.bodyStart+24>t.end)continue;
+   let o=t.bodyStart+4;
+   trexMap.set(view.getUint32(o,false),{descIndex:view.getUint32(o+4,false)||1,duration:view.getUint32(o+8,false),size:view.getUint32(o+12,false),flags:view.getUint32(o+16,false)});
+  }
+ }
+ let tracks=new Map(),trackOrder=[];
+ for(let tr of moovKids){
+  if(tr.type!=='trak')continue;
+  let tkKids=mp4IterBoxes(bytes,view,tr.bodyStart,tr.end);
+  let tkhd=tkKids.find(b=>b.type==='tkhd'),mdia=tkKids.find(b=>b.type==='mdia');
+  if(!tkhd||!mdia)continue;
+  let tkVer=bytes[tkhd.bodyStart],tkIdOff=tkhd.bodyStart+(tkVer===1?20:12),tkDurOff=tkhd.bodyStart+(tkVer===1?28:20);
+  let trackId=view.getUint32(tkIdOff,false);
+  let mdKids=mp4IterBoxes(bytes,view,mdia.bodyStart,mdia.end);
+  let mdhd=mdKids.find(b=>b.type==='mdhd'),hdlr=mdKids.find(b=>b.type==='hdlr'),minf=mdKids.find(b=>b.type==='minf');
+  if(!mdhd||!hdlr||!minf)continue;
+  let mdVer=bytes[mdhd.bodyStart],mdTsOff=mdhd.bodyStart+(mdVer===1?20:12),mdDurOff=mdhd.bodyStart+(mdVer===1?24:16);
+  let timescale=view.getUint32(mdTsOff,false);
+  let handlerType=mdhd&&hdlr.bodyStart+12<=hdlr.end?mp4ReadType(bytes,hdlr.bodyStart+8):'';
+  let minfKids=mp4IterBoxes(bytes,view,minf.bodyStart,minf.end);
+  let mediaHdr=minfKids.find(b=>b.type==='vmhd'||b.type==='smhd'||b.type==='hmhd'||b.type==='nmhd'||b.type==='sthd');
+  let dinf=minfKids.find(b=>b.type==='dinf'),stbl=minfKids.find(b=>b.type==='stbl');
+  if(!stbl)continue;
+  let stblKids=mp4IterBoxes(bytes,view,stbl.bodyStart,stbl.end);
+  let stsd=stblKids.find(b=>b.type==='stsd');
+  if(!stsd)continue;
+  // Bail safely on hybrid MP4s that already store pre-fragment sample tables.
+  let oldStsz=stblKids.find(b=>b.type==='stsz');
+  if(oldStsz&&oldStsz.bodyStart+12<=oldStsz.end&&view.getUint32(oldStsz.bodyStart+8,false)>0)return {remuxed:false,reason:'hybrid-mp4'};
+  let stsdRaw=bytes.subarray(stsd.start,stsd.end);
+  let track={
+   id:trackId,handlerType,timescale,
+   tkhdRaw:bytes.subarray(tkhd.start,tkhd.end),tkVer,tkDurOff:tkDurOff-tkhd.start,
+   mdhdRaw:bytes.subarray(mdhd.start,mdhd.end),mdVer,mdDurOff:mdDurOff-mdhd.start,
+   hdlrRaw:bytes.subarray(hdlr.start,hdlr.end),
+   mediaHdrRaw:mediaHdr?bytes.subarray(mediaHdr.start,mediaHdr.end):null,
+   dinfRaw:dinf?bytes.subarray(dinf.start,dinf.end):mp4Box('dinf',mp4FullBox('dref',0,0,mp4U32(1),mp4FullBox('url ',0,1))),
+   stsdRaw,nalLenSize:handlerType==='vide'?mp4AvccNalLen(stsdRaw):0,
+   trex:trexMap.get(trackId)||{descIndex:1,duration:0,size:0,flags:0},
+   samples:[],chunks:[],firstTfdt:null,totalDur:0
+  };
+  tracks.set(trackId,track);trackOrder.push(trackId);
+ }
+ if(!trackOrder.length)return {remuxed:false,reason:'no-tracks'};
+ let globalChunks=[];
+ for(let moof of moofs){
+  let moofKids=mp4IterBoxes(bytes,view,moof.bodyStart,moof.end);
+  let prevTrafEnd=moof.start,firstTraf=true;
+  for(let traf of moofKids){
+   if(traf.type!=='traf')continue;
+   let tkKids=mp4IterBoxes(bytes,view,traf.bodyStart,traf.end);
+   let tfhd=tkKids.find(b=>b.type==='tfhd');
+   if(!tfhd||tfhd.bodyStart+8>tfhd.end){firstTraf=false;continue}
+   let tfFlags=view.getUint32(tfhd.bodyStart,false)&0xffffff,o=tfhd.bodyStart+4;
+   let trackId=view.getUint32(o,false);o+=4;
+   let hasBase=!!(tfFlags&0x000001),baseOffset=0;
+   if(hasBase){baseOffset=mp4ReadU64(view,o);o+=8}
+   if(tfFlags&0x000002)o+=4; // sample_description_index
+   let track=tracks.get(trackId);
+   let defDur=(tfFlags&0x000008)?(view.getUint32(o,false)):(track?track.trex.duration:0);if(tfFlags&0x000008)o+=4;
+   let defSize=(tfFlags&0x000010)?(view.getUint32(o,false)):(track?track.trex.size:0);if(tfFlags&0x000010)o+=4;
+   let defFlags=(tfFlags&0x000020)?(view.getUint32(o,false)):(track?track.trex.flags:0);if(tfFlags&0x000020)o+=4;
+   let defaultBaseIsMoof=!!(tfFlags&0x020000);
+   let bdo=hasBase?baseOffset:(firstTraf||defaultBaseIsMoof?moof.start:prevTrafEnd);
+   let tfdt=tkKids.find(b=>b.type==='tfdt');
+   if(track&&tfdt&&track.firstTfdt===null){
+    let tv=bytes[tfdt.bodyStart];
+    track.firstTfdt=tv===1?mp4ReadU64(view,tfdt.bodyStart+4):view.getUint32(tfdt.bodyStart+4,false);
+   }
+   let prevRunEnd=bdo;
+   for(let trun of tkKids){
+    if(trun.type!=='trun'||trun.bodyStart+8>trun.end)continue;
+    let ver=bytes[trun.bodyStart],fl=view.getUint32(trun.bodyStart,false)&0xffffff,count=view.getUint32(trun.bodyStart+4,false),p=trun.bodyStart+8;
+    let hasDataOff=!!(fl&0x000001),hasFirstFl=!!(fl&0x000004),hasDur=!!(fl&0x000100),hasSize=!!(fl&0x000200),hasFlags=!!(fl&0x000400),hasCts=!!(fl&0x000800);
+    let dataOff=hasDataOff?view.getInt32(p,false):0;if(hasDataOff)p+=4;
+    let firstFl=hasFirstFl?view.getUint32(p,false):0;if(hasFirstFl)p+=4;
+    if(!count)continue;
+    let cursor=hasDataOff?(bdo+dataOff):prevRunEnd;
+    if(cursor<0)throw Error('Negative MP4 sample offset');
+    let runStart=cursor,runBytes=0,validCount=0,contiguous=true;
+    for(let i=0;i<count;i++){
+     let dur=hasDur?view.getUint32(p,false):defDur;if(hasDur)p+=4;
+     let size=hasSize?view.getUint32(p,false):defSize;if(hasSize)p+=4;
+     let sFlags=hasFlags?view.getUint32(p,false):((i===0&&hasFirstFl)?firstFl:defFlags);if(hasFlags)p+=4;
+     let cts=hasCts?(ver===1?view.getInt32(p,false):view.getUint32(p,false)):0;if(hasCts)p+=4;
+     if(p>trun.end)throw Error('Truncated MP4 trun table');
+     if(dur===0&&defDur>0)dur=defDur;
+     if(cursor+size>bytes.byteLength)throw Error('MP4 sample exceeds file bounds');
+     if(track){
+      let isSync=((sFlags>>>16)&1)===0;
+      track.samples.push({dur,size,cts,isSync,offset:cursor});
+      track.totalDur+=dur;validCount++;
+      if(cursor!==runStart+runBytes)contiguous=false;
+     }
+     cursor+=size;runBytes+=size;
+    }
+    if(track&&validCount>0){
+     if(!contiguous)throw Error('Non-contiguous MP4 trun');
+     let ch={track,sliceStart:runStart,sliceEnd:runStart+runBytes,sampleCount:validCount,relOffset:0};
+     track.chunks.push(ch);globalChunks.push(ch);
+    }
+    prevRunEnd=cursor;
+   }
+   prevTrafEnd=prevRunEnd;firstTraf=false;
+  }
+ }
+ let activeTracks=trackOrder.map(id=>tracks.get(id)).filter(t=>t.samples.length>0&&t.chunks.length>0&&t.timescale>0&&t.totalDur>0);
+ if(!activeTracks.length)return {remuxed:false,reason:'no-samples'};
+ // Fallback IDR keyframe detection when a hardware encoder omits or clears sample sync flags.
+ for(let tr of activeTracks){
+  if(tr.handlerType!=='vide'||!tr.nalLenSize)continue;
+  let syncs=0;for(let s of tr.samples)if(s.isSync)syncs++;
+  if(syncs===0||(syncs===tr.samples.length&&tr.samples.length>1)){
+   let idrFlags=tr.samples.map(s=>mp4SampleHasIdr(bytes,s.offset,s.size,tr.nalLenSize));
+   let idrCount=0;for(let f of idrFlags)if(f)idrCount++;
+   if(idrCount>0)for(let i=0;i<tr.samples.length;i++)tr.samples[i].isSync=idrFlags[i];
+  }
+ }
+ let minStartSec=Infinity;
+ for(let tr of activeTracks)if(tr.firstTfdt!==null)minStartSec=Math.min(minStartSec,tr.firstTfdt/tr.timescale);
+ if(!Number.isFinite(minStartSec))minStartSec=0;
+ let mdatSlices=[],mdatPayloadSize=0;
+ for(let ch of globalChunks){ch.relOffset=mdatPayloadSize;let len=ch.sliceEnd-ch.sliceStart;mdatSlices.push(bytes.subarray(ch.sliceStart,ch.sliceEnd));mdatPayloadSize+=len}
+ let ftypBytes=mp4Box('ftyp',mp4Ascii('isom'),mp4U32(512),mp4Ascii('isomiso2avc1mp41'));
+ function buildMoov(baseOffset,useCo64){
+  let maxMovieDur=0,trakBoxes=[];
+  for(let tr of activeTracks){
+   let samples=tr.samples,n=samples.length;
+   let delaySec=tr.firstTfdt!==null?Math.max(0,tr.firstTfdt/tr.timescale-minStartSec):0;
+   let delayMovieDur=delaySec>0.002?Math.round(delaySec*movieTs):0;
+   let mediaMovieDur=Math.max(1,Math.round(tr.totalDur*movieTs/tr.timescale));
+   let trackMovieDur=delayMovieDur+mediaMovieDur;
+   if(trackMovieDur>maxMovieDur)maxMovieDur=trackMovieDur;
+   // stts (RLE)
+   let sttsRuns=[],prevDur=samples[0].dur,runLen=1;
+   for(let i=1;i<n;i++){if(samples[i].dur===prevDur)runLen++;else{sttsRuns.push([runLen,prevDur]);prevDur=samples[i].dur;runLen=1}}
+   sttsRuns.push([runLen,prevDur]);
+   let sttsBuf=new Uint8Array(4+sttsRuns.length*8),sttsV=new DataView(sttsBuf.buffer);
+   sttsV.setUint32(0,sttsRuns.length,false);
+   for(let i=0;i<sttsRuns.length;i++){sttsV.setUint32(4+i*8,sttsRuns[i][0],false);sttsV.setUint32(8+i*8,sttsRuns[i][1]>>>0,false)}
+   // ctts (only if non-zero offsets exist)
+   let hasCts=false,hasNegCts=false;
+   for(let i=0;i<n;i++){if(samples[i].cts!==0)hasCts=true;if(samples[i].cts<0)hasNegCts=true}
+   let cttsBox=null;
+   if(hasCts){
+    let cRuns=[],pCts=samples[0].cts,cLen=1;
+    for(let i=1;i<n;i++){if(samples[i].cts===pCts)cLen++;else{cRuns.push([cLen,pCts]);pCts=samples[i].cts;cLen=1}}
+    cRuns.push([cLen,pCts]);
+    let cb=new Uint8Array(4+cRuns.length*8),cv=new DataView(cb.buffer);
+    cv.setUint32(0,cRuns.length,false);
+    for(let i=0;i<cRuns.length;i++){cv.setUint32(4+i*8,cRuns[i][0],false);if(hasNegCts)cv.setInt32(8+i*8,cRuns[i][1],false);else cv.setUint32(8+i*8,cRuns[i][1]>>>0,false)}
+    cttsBox=mp4FullBox('ctts',hasNegCts?1:0,0,cb);
+   }
+   // stss (video tracks when not all samples are sync)
+   let stssBox=null;
+   if(tr.handlerType==='vide'){
+    let syncIdx=[];for(let i=0;i<n;i++)if(samples[i].isSync)syncIdx.push(i+1);
+    if(syncIdx.length>0&&syncIdx.length<n){
+     let sb=new Uint8Array(4+syncIdx.length*4),sv=new DataView(sb.buffer);
+     sv.setUint32(0,syncIdx.length,false);
+     for(let i=0;i<syncIdx.length;i++)sv.setUint32(4+i*4,syncIdx[i],false);
+     stssBox=mp4FullBox('stss',0,0,sb);
+    }
+   }
+   // stsc (RLE over chunk sample counts)
+   let stscRuns=[],prevCnt=-1;
+   for(let i=0;i<tr.chunks.length;i++){let c=tr.chunks[i].sampleCount;if(c!==prevCnt){stscRuns.push([i+1,c,1]);prevCnt=c}}
+   let stscBuf=new Uint8Array(4+stscRuns.length*12),scV=new DataView(stscBuf.buffer);
+   scV.setUint32(0,stscRuns.length,false);
+   for(let i=0;i<stscRuns.length;i++){scV.setUint32(4+i*12,stscRuns[i][0],false);scV.setUint32(8+i*12,stscRuns[i][1],false);scV.setUint32(12+i*12,stscRuns[i][2],false)}
+   // stsz
+   let firstSz=samples[0].size,allSame=true;
+   for(let i=1;i<n;i++)if(samples[i].size!==firstSz){allSame=false;break}
+   let stszBuf;
+   if(allSame){stszBuf=new Uint8Array(8);let zv=new DataView(stszBuf.buffer);zv.setUint32(0,firstSz>>>0,false);zv.setUint32(4,n>>>0,false)}
+   else{stszBuf=new Uint8Array(8+n*4);let zv=new DataView(stszBuf.buffer);zv.setUint32(0,0,false);zv.setUint32(4,n>>>0,false);for(let i=0;i<n;i++)zv.setUint32(8+i*4,samples[i].size>>>0,false)}
+   // stco / co64
+   let coBuf=new Uint8Array(4+tr.chunks.length*(useCo64?8:4)),coV=new DataView(coBuf.buffer);
+   coV.setUint32(0,tr.chunks.length,false);
+   for(let i=0;i<tr.chunks.length;i++){
+    let off=baseOffset+tr.chunks[i].relOffset;
+    if(useCo64){let hi=Math.floor(off/4294967296),lo=off-hi*4294967296;coV.setUint32(4+i*8,hi>>>0,false);coV.setUint32(8+i*8,lo>>>0,false)}
+    else coV.setUint32(4+i*4,off>>>0,false);
+   }
+   let stblParts=[tr.stsdRaw,mp4FullBox('stts',0,0,sttsBuf)];
+   if(cttsBox)stblParts.push(cttsBox);
+   if(stssBox)stblParts.push(stssBox);
+   stblParts.push(mp4FullBox('stsc',0,0,stscBuf),mp4FullBox('stsz',0,0,stszBuf),mp4FullBox(useCo64?'co64':'stco',0,0,coBuf));
+   let minfParts=[];if(tr.mediaHdrRaw)minfParts.push(tr.mediaHdrRaw);minfParts.push(tr.dinfRaw,mp4Box('stbl',...stblParts));
+   let mdiaBox=mp4Box('mdia',mp4PatchHeaderDur(tr.mdhdRaw,tr.mdVer,tr.mdDurOff,tr.totalDur),tr.hdlrRaw,mp4Box('minf',...minfParts));
+   let trakParts=[mp4PatchHeaderDur(tr.tkhdRaw,tr.tkVer,tr.tkDurOff,trackMovieDur)];
+   let firstCts=hasCts?Math.max(0,samples[0].cts):0;
+   if(delayMovieDur>0||firstCts>0){
+    let entries=[];
+    if(delayMovieDur>0)entries.push([delayMovieDur,-1]);
+    entries.push([mediaMovieDur,firstCts]);
+    let eb=new Uint8Array(4+entries.length*12),ev=new DataView(eb.buffer);
+    ev.setUint32(0,entries.length,false);
+    for(let i=0;i<entries.length;i++){ev.setUint32(4+i*12,entries[i][0]>>>0,false);ev.setInt32(8+i*12,entries[i][1],false);ev.setUint16(12+i*12,1,false);ev.setUint16(14+i*12,0,false)}
+    trakParts.push(mp4Box('edts',mp4FullBox('elst',0,0,eb)));
+   }
+   trakParts.push(mdiaBox);
+   trakBoxes.push(mp4Box('trak',...trakParts));
+  }
+  let moovParts=[mp4PatchHeaderDur(mvhdRaw,mvhdVer,mvhdLocalDurOff,maxMovieDur),...trakBoxes];
+  if(udtaBox)moovParts.push(bytes.subarray(udtaBox.start,udtaBox.end));
+  return {bytes:mp4Box('moov',...moovParts),durationSec:maxMovieDur/movieTs};
+ }
+ let useCo64=mdatPayloadSize>0xf0000000;
+ let est=buildMoov(0,useCo64);
+ let mdatHdrLen=(mdatPayloadSize+8>0xffffffff)?16:8;
+ let mdatStart=ftypBytes.byteLength+est.bytes.byteLength+mdatHdrLen;
+ if(!useCo64&&mdatStart+mdatPayloadSize>0xffffffff){useCo64=true;est=buildMoov(0,true);mdatStart=ftypBytes.byteLength+est.bytes.byteLength+mdatHdrLen}
+ let finalMoov=buildMoov(mdatStart,useCo64);
+ if(finalMoov.bytes.byteLength!==est.bytes.byteLength)throw Error('MP4 header size mismatch');
+ let mdatHdr=mdatHdrLen===16?mp4Join([mp4U32(1),mp4Ascii('mdat'),mp4U64(16+mdatPayloadSize)]):mp4Join([mp4U32(8+mdatPayloadSize),mp4Ascii('mdat')]);
+ return {remuxed:true,parts:[ftypBytes,finalMoov.bytes,mdatHdr,...mdatSlices],durationSec:finalMoov.durationSec,tracks:activeTracks.map(t=>t.handlerType)};
+}
+async function maybeRemuxMp4Blob(blob,maxBytes=180*1024*1024){
+ if(!blob||blob.size<16)return {blob,remuxed:false,reason:'empty'};
+ if(blob.size>maxBytes)return {blob,remuxed:false,reason:'size-limit'};
+ try{
+  let buf=await blob.arrayBuffer();
+  let res=remuxFragmentedMp4(buf);
+  if(!res.remuxed)return {blob,remuxed:false,reason:res.reason};
+  let out=new Blob(res.parts,{type:'video/mp4'});
+  res.parts.length=0;buf=null;
+  return {blob:out,remuxed:true,durationSec:res.durationSec,tracks:res.tracks};
+ }catch(e){return {blob,remuxed:false,reason:'error',error:e.message||String(e)}}
+}
 async function run(preview,bypassStudio=false){
  if(busy||!clips.length)return;
  cancelScrub();let list,opt,subtitleSettings;
@@ -534,14 +835,22 @@ async function run(preview,bypassStudio=false){
    await abortable(deadline(recording.done,15000,'Finalizing timed out. Try 480p / WebM.'),sig);
    if(recording.error)throw recording.error;if(!recording.chunks.length)throw Error('No recorded data. Try WebM.');
    let type=recording.rec.mimeType||recording.mimeType||recording.chunks[0].type||'video/webm',info=describeExportType(type),requestedMode=$('exportFormat').value;
-   resultBlob=new Blob(recording.chunks,{type:info.blobType||type});recording.chunks.length=0; // Free chunk references immediately to lower peak Android RAM.
+   let rawBlob=new Blob(recording.chunks,{type:info.blobType||type});recording.chunks.length=0; // Free chunk references immediately to lower peak Android RAM.
+   let remuxNote='';
+   if(info.ext==='mp4'){
+    stage='Optimizing MP4';$('status').textContent='Optimizing MP4 for phone playback…';
+    let remux=await abortable(maybeRemuxMp4Blob(rawBlob),sig);
+    if(remux.remuxed){resultBlob=remux.blob;remuxNote=' · Standard MP4'}
+    else{resultBlob=rawBlob;if(remux.reason==='size-limit')remuxNote=' (original MP4 kept — large file)';else if(remux.reason==='error')remuxNote=' (original MP4 kept)'}
+   }else resultBlob=rawBlob;
+   rawBlob=null;
    resultURL=URL.createObjectURL(resultBlob);reviewExportKey=reviewKeyAtRun;
    let filename=exportFilename(type),rp=$('resultPlayer'),metaOk=false,metaNote='';
    let metaReady=listen(rp,'loadedmetadata',4000).then(()=>{metaOk=true}).catch(()=>{});
    rp.src=resultURL;$('download').href=resultURL;$('download').download=filename;$('download').textContent='↓ Save '+info.label+' (.'+info.ext+')';$('result').hidden=false;
    await metaReady;
    if(metaOk&&rp.videoWidth&&rp.videoHeight){metaNote=' · '+rp.videoWidth+'×'+rp.videoHeight;if(Number.isFinite(rp.duration)&&rp.duration>0){let diff=Math.abs(rp.duration-total);metaNote+=' · '+time(rp.duration)+'s';if(diff>Math.max(1.5,total*.15))metaNote+=' (duration differs from '+time(total)+'s — check playback)'}}else metaNote=' · check playback before sharing';
-   let formatNote=info.label+(requestedMode==='auto'&&info.isFallback?' — H.264/AAC MP4 unsupported here, saved as WebM fallback':'');
+   let formatNote=info.label+remuxNote+(requestedMode==='auto'&&info.isFallback?' — H.264/AAC MP4 unsupported here, saved as WebM fallback':'');
    $('shareResult').hidden=!(navigator.share&&navigator.canShare&&navigator.canShare({files:[new File([resultBlob],filename,{type:info.blobType||type})]}));
    $('status').textContent='Export ready · '+formatNote+' · '+(resultBlob.size/1048576).toFixed(1)+' MB'+metaNote+'.'+(captionFrames?' CC rendered on '+captionFrames+' frames.':subtitleSettings.enabled&&subtitleSettings.cues.length?' No active subtitle frames; check timing.':'')+' Tap Save video.';
    $('result').scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -1055,16 +1364,24 @@ function startPromptRecording(){
  let parts=[],failed=false,queuedDuration=0;
  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
  rec.onerror=e=>{failed=true;$('cameraStatus').textContent='Camera recording failed: '+(e.error?.message||'Try again.');if(rec.state!=='inactive')try{rec.stop()}catch{releaseCamera()}};
- rec.onstop=()=>{
+ rec.onstop=async()=>{
   clearTimeout(promptStopTimer);promptStopTimer=null;clearInterval(promptTimer);
   if(promptRecorder!==rec)return;
   let duration=queuedDuration||Math.max(.1,(performance.now()-promptRecordStart)/1000);
   if($('keepCameraOpen')?.checked&&promptStream&&promptStream.active){cleanupPromptCapture();stopPromptScroll();promptRecorder=null;promptControls()}else releaseCamera();
   if(failed||!parts.length){$('cameraStatus').textContent='No usable camera video was recorded. Try again.';return}
   let type=rec.mimeType||parts[0].type||'video/webm',camInfo=describeExportType(type),name='mitra-camera-'+takeRatio.replace(':','x')+'-'+Date.now()+'.'+camInfo.ext;
-  clearCameraTake();promptFile=new File(parts,name,{type});promptDuration=duration;promptTakeRatio=takeRatio;promptFileURL=URL.createObjectURL(promptFile);
+  let rawBlob=new Blob(parts,{type:camInfo.blobType||type});parts.length=0;
+  let finalBlob=rawBlob,camNote='';
+  if(camInfo.ext==='mp4'){
+   $('cameraStatus').textContent='Optimizing camera MP4 for phone playback…';
+   let remux=await maybeRemuxMp4Blob(rawBlob);
+   if(remux.remuxed){finalBlob=remux.blob;camNote=' (standard MP4)'}
+  }
+  rawBlob=null;
+  clearCameraTake();promptFile=new File([finalBlob],name,{type:camInfo.blobType||type});promptDuration=duration;promptTakeRatio=takeRatio;promptFileURL=URL.createObjectURL(promptFile);
   $('cameraResult').src=promptFileURL;$('cameraSave').href=promptFileURL;$('cameraSave').download=name;$('cameraTake').hidden=false;
-  $('cameraStatus').textContent='Recording ready · '+takeRatio+'. Play it, save it, or add it to the timeline.';$('cameraTake').scrollIntoView({block:'nearest',behavior:'smooth'});promptControls()
+  $('cameraStatus').textContent='Recording ready · '+takeRatio+camNote+'. Play it, save it, or add it to the timeline.';$('cameraTake').scrollIntoView({block:'nearest',behavior:'smooth'});promptControls()
  };
  try{
   rec.start(500);promptRecorder=rec;promptRecordStart=performance.now();
@@ -1363,7 +1680,10 @@ async function createTitleCard(kind){
    if(elapsed>=opt.duration){resolve();return}timer=setTimeout(frame,50)
   }frame()});
   recording.rec.stop();await deadline(recording.done,10000,'Title clip finalization timed out');if(recording.error||!recording.chunks.length)throw Error('Title clip did not record.');
-  let type=recording.rec.mimeType||recording.mimeType||recording.chunks[0].type||'video/webm',cardInfo=describeExportType(type),file=new File(recording.chunks,'mitra-'+kind+'-'+Date.now()+'.'+cardInfo.ext,{type:cardInfo.blobType||type}),url=URL.createObjectURL(file);
+  let type=recording.rec.mimeType||recording.mimeType||recording.chunks[0].type||'video/webm',cardInfo=describeExportType(type);
+  let cardBlob=new Blob(recording.chunks,{type:cardInfo.blobType||type});recording.chunks.length=0;
+  if(cardInfo.ext==='mp4'){let remux=await maybeRemuxMp4Blob(cardBlob);if(remux.remuxed)cardBlob=remux.blob}
+  let file=new File([cardBlob],'mitra-'+kind+'-'+Date.now()+'.'+cardInfo.ext,{type:cardInfo.blobType||type}),url=URL.createObjectURL(file);cardBlob=null;
   let el=document.createElement('video');el.preload='metadata';let duration=opt.duration;
   try{let pending=listen(el,'loadedmetadata');el.src=url;await pending;if(!el.videoWidth)throw Error('No playable title clip');if(Number.isFinite(el.duration)&&el.duration>0)duration=el.duration}
   catch(e){URL.revokeObjectURL(url);throw e}
@@ -1548,7 +1868,7 @@ let thumbInputTimer=null;for(let id of ['thumbRatio','thumbText','thumbSize','th
 $('thumbGenerate').onclick=async()=>{try{if(!await renderThumbnail())return;let serial=thumbRenderSerial,cv=$('thumbCanvas'),type=$('thumbFormat').value==='png'?'image/png':'image/jpeg',blob=await new Promise(resolve=>cv.toBlob(resolve,type,.91));if(serial!==thumbRenderSerial)return;if(!blob)throw Error('Thumbnail download unavailable');if(thumbURL)URL.revokeObjectURL(thumbURL);thumbURL=URL.createObjectURL(blob);$('thumbDownload').href=thumbURL;$('thumbDownload').download='mitra-thumbnail.'+(type==='image/png'?'png':'jpg');$('thumbDownload').hidden=false;$('thumbStatus').textContent='Thumbnail ready · '+Math.round(blob.size/1024)+' KB. Tap Save thumbnail.'}catch(e){$('thumbStatus').textContent=e.message}};
 function syncNewTools(){$('thumbFrame').disabled=busy||!totalTime()}
 syncNewTools();
-(function(){let el=$('exportCodecNote');if(!el||!window.MediaRecorder||typeof MediaRecorder.isTypeSupported!=='function')return;let mp4Ok=MP4_H264_AAC.some(t=>MediaRecorder.isTypeSupported(t)),webmOk=WEBM_TYPES.some(t=>MediaRecorder.isTypeSupported(t));el.textContent=mp4Ok?'Browser supports H.264 + AAC MP4 recording.':'This browser does not support H.264 + AAC MP4 recording — Auto will save as correctly labeled WebM ('+(webmOk?'VP8/VP9 + Opus supported':'compatibility mode')+').';})();
+(function(){let el=$('exportCodecNote');if(!el||!window.MediaRecorder||typeof MediaRecorder.isTypeSupported!=='function')return;let mp4Ok=MP4_H264_AAC.some(t=>MediaRecorder.isTypeSupported(t)),webmOk=WEBM_TYPES.some(t=>MediaRecorder.isTypeSupported(t));el.textContent=mp4Ok?'Browser supports H.264 + AAC MP4 recording. Fragmented MP4 is remuxed locally to standard MP4 before download.':'This browser does not support H.264 + AAC MP4 recording — Auto will save as correctly labeled WebM ('+(webmOk?'VP8/VP9 + Opus supported':'compatibility mode')+').';})();
 
 document.addEventListener('input',()=>{syncCutControls();refreshReviewState()});document.addEventListener('change',()=>{syncCutControls();refreshReviewState()});
 renderCaptionList();
